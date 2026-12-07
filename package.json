@@ -1,5 +1,5 @@
 {
-  "name":"@local/dsh-folio","version":"1.0.0","private":true,"license":"MIT","repository":{"type":"git","url":"git+https://github.com/AyahaShirane/dsh-folio.git"},"type":"module","description":"Scoped memory notebook for DeepSeek Harness, with opt-in model reflection.",
+  "name":"@local/dsh-folio","version":"1.0.1","private":true,"license":"MIT","repository":{"type":"git","url":"git+https://github.com/AyahaShirane/dsh-folio.git"},"type":"module","description":"Scoped memory notebook for DeepSeek Harness, with opt-in model reflection.",
   "engines":{"node":">=22.16.0","dsh":"0.2.2-rc.5"},
   "exports":{".":"./index.js","./client":"./client.js","./package.json":"./package.json","./locale/*.json":"./locale/*.json","./icon":"./icon.svg"},
   "files":["index.js","store.js","assessment.js","runtime.js","reflection.js","semantic.js","client.js","icon.svg","locale","vendor","migration","cordis.patch.yml","README.md"],

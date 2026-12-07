@@ -112,8 +112,34 @@ window.__ModuleLoader__.load({
       'toast.saved': '已保存',
       'toast.dream': '整理完成',
       'dream.report': '检查 {reviewed} · 去重 {duplicates} · 冲突 {conflicts} · 自动确认 {profiles}',
-      'dream.panelTitle': 'Dreaming',
-      'dream.panelDesc': '本地规则整理、当前会话复盘与后台复盘，三者独立。',
+      'settings.title': "记忆设置",
+      'settings.back': "返回记忆",
+      'settings.intro': "语义服务和当前项目的后台复盘独立保存。",
+      'settings.on': "已启用",
+      'settings.off': "已关闭",
+      'settings.unknown': "状态未知",
+      'settings.owner': "仅主会话的所有者可管理此设置。",
+      'settings.loadError': "无法读取设置，请重试。",
+      'settings.saveError': "未能保存，请检查后重试。",
+      'settings.reload': "重新读取（放弃草稿）",
+      'settings.stale': "项目或设置版本已变化，请重新读取。",
+      'semantic.title': "语义服务",
+      'semantic.scope': "此设置适用于整个记忆库。自动召回使用当前项目及全局记忆；手动语义查找遵循搜索所选范围。",
+      'semantic.privacy': "启用后，查询及符合条件的记忆标题与正文会发送到此服务。敏感信息筛查可能漏检。仅使用可信服务；HTTP 不加密。关闭或服务不可用时使用本地检索。",
+      'semantic.enabled': "启用语义服务",
+      'semantic.url': "可信服务地址",
+      'semantic.invalid': "请输入完整的 HTTP 或 HTTPS 源地址，不含凭据、路径、参数或片段。",
+      'semantic.required': "启用前请填写可信服务地址。",
+      'semantic.loading': "正在读取语义设置…",
+      'semantic.save': "保存语义设置",
+      'semantic.saved': "语义设置已保存。",
+      'dream.tools': "手动操作",
+      'dream.localError': "未能完成本地整理，请重试。",
+      'dream.reflectError': "未能排队，请重试或查看当前聊天。",
+      'dream.run.ok': "成功",
+      'dream.run.failed': "失败",
+      'dream.run.started': "已启动",
+      'dream.run.cancelled': "已取消",
       'dream.localTitle': '本地规则整理',
       'dream.localDesc': '在当前项目上做去重、冲突检查与自动确认；立即执行，不调用模型。',
       'dream.localAction': '立即整理',
@@ -122,7 +148,7 @@ window.__ModuleLoader__.load({
       'dream.reflectAction': '开始复盘',
       'dream.reflectQueued': '已排队：请转到聊天查看复盘结果。',
       'dream.bgTitle': '后台复盘',
-      'dream.bgDesc': '按时间窗口在后台把本项目摘录发给所选模型，只生成候选建议。',
+      'dream.bgDesc': '仅对当前项目生效。启用后，符合条件的记忆摘录会在设定时段发送给所选模型，可能产生费用。只生成候选建议，不会自动改写记忆。',
       'dream.enabled': '启用后台复盘',
       'dream.offHint': '默认关闭；启用后按当前项目的时区与时间窗口运行。',
       'dream.provider': '服务商',
@@ -136,7 +162,7 @@ window.__ModuleLoader__.load({
       'dream.cwd': '项目：{cwd}',
       'dream.noRoutes': '没有可用的已安装模型路由，暂时无法启用。',
       'dream.noCwd': '尚未读取项目信息，请重新读取设置。',
-      'dream.save': '保存设置',
+      'dream.save': '保存复盘设置',
       'dream.saved': '复盘设置已保存。',
       'dream.loading': '正在读取复盘设置…',
       'dream.lastTitle': '上次后台复盘',
@@ -151,7 +177,7 @@ window.__ModuleLoader__.load({
       'dream.confirmEnable': '确认启用',
       'dream.confirmUpdate': '确认更新',
       'dream.unsaved': '有未保存的修改',
-      'dream.invalidTime': '时间需为 HH:MM（可跨午夜）。',
+      'dream.invalidTime': '请输入两个不同的 HH:MM 时间（可跨午夜）。',
       'dream.invalidZone': '请填写时区。',
       'dream.invalidRoute': '请选择服务商与模型。',
       'empty.memories': '这个范围还没有记忆',
@@ -277,8 +303,34 @@ window.__ModuleLoader__.load({
       'toast.saved': 'Saved',
       'toast.dream': 'Tidy-up finished',
       'dream.report': 'Checked {reviewed} · deduped {duplicates} · conflicts {conflicts} · promoted {profiles}',
-      'dream.panelTitle': 'Dreaming',
-      'dream.panelDesc': 'Local tidy-up, current-session reflection, and background reflection are separate.',
+      'settings.title': "Memory settings",
+      'settings.back': "Back to memories",
+      'settings.intro': "Manage the semantic service and background reflection for the current project. Save each section separately.",
+      'settings.on': "On",
+      'settings.off': "Off",
+      'settings.unknown': "Status unknown",
+      'settings.owner': "Only the owner in a main session can manage this setting.",
+      'settings.loadError': "Could not load settings. Try again.",
+      'settings.saveError': "Could not save settings. Check your entries and try again.",
+      'settings.reload': "Reload and discard draft",
+      'settings.stale': "The project or settings version changed. Reload before editing again.",
+      'semantic.title': "Semantic service",
+      'semantic.scope': "This setting applies to the entire memory library. Automatic recall uses current project and global memories; manual semantic search uses your selected search scope.",
+      'semantic.privacy': "If enabled, queries and eligible memory titles and bodies are sent to this service. Screening may miss sensitive information. Use only a trusted service; HTTP is not encrypted. Retrieval stays local if the service is off or unavailable.",
+      'semantic.enabled': "Enable semantic service",
+      'semantic.url': "Trusted service URL",
+      'semantic.invalid': "Enter a complete HTTP or HTTPS origin with no credentials, path, parameters, or fragment.",
+      'semantic.required': "Enter a trusted service URL before enabling.",
+      'semantic.loading': "Loading semantic settings…",
+      'semantic.save': "Save semantic settings",
+      'semantic.saved': "Semantic settings saved.",
+      'dream.tools': "Manual actions",
+      'dream.localError': "Could not tidy this project. Try again.",
+      'dream.reflectError': "Could not queue reflection. Try again or check the current chat.",
+      'dream.run.ok': "Succeeded",
+      'dream.run.failed': "Failed",
+      'dream.run.started': "Started",
+      'dream.run.cancelled': "Cancelled",
       'dream.localTitle': 'Local tidy-up',
       'dream.localDesc': 'Deduplicate, flag conflicts, and auto-confirm within this project; runs immediately without a model.',
       'dream.localAction': 'Tidy now',
@@ -287,7 +339,7 @@ window.__ModuleLoader__.load({
       'dream.reflectAction': 'Start reflection',
       'dream.reflectQueued': 'Queued: switch to the chat to read the reflection.',
       'dream.bgTitle': 'Background reflection',
-      'dream.bgDesc': 'Send this project\'s excerpts to the selected model in the background window; only candidate suggestions are produced.',
+      'dream.bgDesc': 'Applies only to the current project. When enabled, eligible memory excerpts are sent to the selected model during the time window and may incur charges. Reflection produces suggestions only; it never edits memories automatically.',
       'dream.enabled': 'Enable background reflection',
       'dream.offHint': 'Off by default; when enabled it runs with this project\'s time zone and window.',
       'dream.provider': 'Provider',
@@ -301,7 +353,7 @@ window.__ModuleLoader__.load({
       'dream.cwd': 'Project: {cwd}',
       'dream.noRoutes': 'No installed model route is available, so background reflection cannot be enabled yet.',
       'dream.noCwd': 'Project info is not loaded yet; reload the settings.',
-      'dream.save': 'Save settings',
+      'dream.save': 'Save reflection settings',
       'dream.saved': 'Reflection settings saved.',
       'dream.loading': 'Loading reflection settings…',
       'dream.lastTitle': 'Last background run',
@@ -316,7 +368,7 @@ window.__ModuleLoader__.load({
       'dream.confirmEnable': 'Enable',
       'dream.confirmUpdate': 'Update',
       'dream.unsaved': 'Unsaved changes',
-      'dream.invalidTime': 'Times must be HH:MM (overnight allowed).',
+      'dream.invalidTime': 'Enter two different times in HH:MM format (overnight allowed).',
       'dream.invalidZone': 'Enter a time zone.',
       'dream.invalidRoute': 'Choose a provider and model.',
       'empty.memories': 'No memory in this scope yet',
@@ -497,64 +549,29 @@ window.__ModuleLoader__.load({
 }
 .folio-report > span { flex: 1; min-width: 0; }
 
-.folio-dream {
-  flex: none;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  max-height: min(48vh, 470px);
-  overflow-y: auto;
-  padding: 12px 24px 14px;
-  border-bottom: 1px solid var(--f-border);
-  background: var(--f-bg-3);
-}
-.folio-dreamhead { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
-.folio-dreamheading { min-width: 0; }
-.folio-dreamtitle { margin: 0; font-size: 12.5px; font-weight: 600; line-height: 1.45; color: var(--f-text); }
-.folio-dreamdesc { margin: 0; font-size: 11.5px; line-height: 1.6; color: var(--f-text-3); }
-.folio-dreamsec {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 10px 12px;
-  border: 1px solid var(--f-border);
-  border-radius: 8px;
-  background: var(--f-bg-1);
-}
-.folio-dreamsechead { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-.folio-dreamsechead .folio-btn, .folio-dreamfoot .folio-btn { height: 27px; font-size: 12px; }
-.folio-dreamcwd { max-width: 62%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10.5px; color: var(--f-text-3); }
-.folio-dreamgrid { display: flex; flex-wrap: wrap; gap: 8px; }
-.folio-dreamgrid .folio-field { flex: 1 1 120px; margin: 0; }
-.folio-dreamgrid .folio-dreamtime { flex: 0 1 96px; }
-.folio-dreamcheck { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--f-text-2); }
-.folio-dreamcheck input { accent-color: var(--f-accent); }
-.folio-dreamtarget { margin: 0; font-size: 11px; line-height: 1.55; color: var(--f-text-2); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.folio-dreamlast { margin: 0; font-size: 11.5px; color: var(--f-text-3); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.folio-dreamfoot { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
-.folio-dreamdirty { margin-right: auto; font-size: 11px; color: var(--f-warn-text); }
-.folio-dreamerror {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 7px 10px;
-  border: 1px solid color-mix(in srgb, var(--f-danger) 40%, transparent);
-  border-radius: 6px;
-  background: color-mix(in srgb, var(--f-danger) 6%, transparent);
-  color: var(--f-danger-text);
-  font-size: 11.5px;
-}
-.folio-dreamerror > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.folio-dreamconfirm {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  padding: 9px 10px;
-  border: 1px solid color-mix(in srgb, var(--f-warn) 40%, transparent);
-  border-radius: 6px;
-  background: color-mix(in srgb, var(--f-warn) 6%, transparent);
-}
-.folio-dreamconfirm p { margin: 0; font-size: 11.5px; line-height: 1.6; color: var(--f-text-2); }
+/* The settings screen inherits host color and type, with dividers rather than cards. */
+.folio-settings { flex: 1; min-height: 0; overflow: auto; }
+.folio-settingsinner { max-width: 680px; margin: auto; padding: 20px 24px calc(28px + var(--dsh-composer-height, 0px)); overflow-wrap: anywhere; }
+.folio-settingsheader { display: grid; justify-items: start; gap: 8px; padding-bottom: 20px; }
+.folio-settingsection { display: grid; gap: 12px; padding: 20px 0; border-top: 1px solid var(--f-border); }
+.folio-dreamsechead, .folio-dreamfoot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.folio-dreamsechead { justify-content: space-between; }
+.folio-dreamtitle { margin: 0; font-size: 15px; font-weight: 600; }
+.folio-settings h4 { margin: 0; font-size: 13px; font-weight: 600; }
+.folio-settings p { margin: 0; color: var(--f-text-2); }
+.folio-settingstate { color: var(--f-text-2); }
+.folio-settingstate.is-on { color: var(--f-accent-text); }
+.folio-dreamgrid, .folio-settinggroup { display: grid; gap: 12px; min-width: 0; }
+.folio-dreamgrid .folio-field { min-width: 0; margin: 0; }
+.folio-dreamgrid .folio-field input, .folio-dreamgrid .folio-field select { min-height: 40px; }
+.folio-settings .folio-btn, .folio-settingsentry { min-height: 36px; }
+.folio-dreamcheck { display: flex; align-items: center; gap: 8px; min-height: 36px; }
+.folio-dreamcheck input { accent-color: var(--f-accent); height: 18px; width: 18px; margin: 0; }
+.folio-settinggroup { border-top: 1px solid var(--f-border); padding-top: 14px; }
+.folio-dreamerror { color: var(--f-danger-text); }
+.folio-dreamdirty { color: var(--f-warn-text); }
+.folio-dreamconfirm { display: grid; gap: 8px; border-inline-start: 2px solid var(--f-warn); padding-inline-start: 12px; }
+.folio-dreamconfirm:focus { outline: 2px solid var(--f-accent); outline-offset: 3px; }
 .folio-suggest { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
 .folio-suggest li { padding-left: 8px; border-left: 2px solid var(--f-border-strong); }
 .folio-suggest b { display: block; font-size: 12px; font-weight: 600; line-height: 1.5; }
@@ -844,9 +861,11 @@ window.__ModuleLoader__.load({
   .folio-detailhead { padding: 8px 14px; }
   .folio-detailscroll { padding: 16px 18px calc(var(--dsh-composer-height, 0px) + 20px); }
   .folio-confirmbar, .folio-askbar { margin-left: 14px; margin-right: 14px; }
-  .folio-dream { max-height: 54vh; padding: 10px 12px 12px; }
-  .folio-dreamgrid .folio-field, .folio-dreamgrid .folio-dreamtime { flex-basis: 100%; }
-  .folio-dreamcwd { max-width: 100%; }
+  .folio-head { flex-wrap: wrap; gap: 8px; }
+  .folio-headactions { flex: 0 1 auto; flex-wrap: wrap; }
+  .folio-settingsinner { padding-inline: 16px; }
+  .folio-settings .folio-btn, .folio-settingsentry, .folio-dreamcheck { min-height: 44px; }
+  .folio-dreamgrid .folio-field input, .folio-dreamgrid .folio-field select { min-height: 44px; font-size: 16px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .folio * { transition: none !important; animation: none !important; }
@@ -885,6 +904,27 @@ window.__ModuleLoader__.load({
       }
       if (result.value === undefined || result.value === null) throw new Error(t('error.noValue'));
       return result.value;
+    }
+
+    function settingsErrorKey(error, fallback) {
+      const message = String(error?.message || '');
+      if (/Owner access required|仅供所有者|仅在未派生的主会话/.test(message)) return 'settings.owner';
+      if (/项目已切换|设置版本已变化/.test(message)) return 'settings.stale';
+      if (/模型路由/.test(message)) return 'dream.invalidRoute';
+      if (/时区和非零时段/.test(message)) return 'dream.invalidTime';
+      if (/Invalid time zone/i.test(message)) return 'dream.invalidZone';
+      return fallback;
+    }
+
+    function semanticProblem(settings) {
+      const value = settings.url.trim();
+      if (!value) return settings.enabled ? 'semantic.required' : '';
+      try {
+        const url = new URL(value);
+        if (/^https?:\/\//i.test(value) && ['http:', 'https:'].includes(url.protocol)
+          && !url.username && !url.password && url.pathname === '/' && !/[?#]/.test(value)) return '';
+      } catch { /* Show the inline validation message. */ }
+      return 'semantic.invalid';
     }
 
     function pageArgs(state, offset) {
@@ -1119,8 +1159,16 @@ window.__ModuleLoader__.load({
       const [saving, setSaving] = useState(false);
       const [busy, setBusy] = useState('');
       const [bodyLoading, setBodyLoading] = useState(false);
-      const [semanticOpen,setSemanticOpen]=useState(false), [semanticDraft,setSemanticDraft]=useState(null), [semanticError,setSemanticError]=useState('');
-      const [dreamOpen, setDreamOpen] = useState(false);
+      const [settingsOpen, setSettingsOpen] = useState(false);
+      const [semanticSettings, setSemanticSettings] = useState(null);
+      const [semanticDraft, setSemanticDraft] = useState(null);
+      const [semanticError, setSemanticError] = useState('');
+      const [semanticLoading, setSemanticLoading] = useState(false);
+      const [semanticSaving, setSemanticSaving] = useState(false);
+      const [semanticSaved, setSemanticSaved] = useState(false);
+      const [dreamSaved, setDreamSaved] = useState(false);
+      const [tidyError, setTidyError] = useState('');
+      const [reflectError, setReflectError] = useState('');
       const [dreamInfo, setDreamInfo] = useState(null);
       const [dreamDraft, setDreamDraft] = useState(null);
       const [dreamLoading, setDreamLoading] = useState(false);
@@ -1139,6 +1187,16 @@ window.__ModuleLoader__.load({
       const detailScrollRef = useRef(null);
       const rootRef = useRef(null);
       const dreamSeq = useRef(0);
+      const semanticSeq = useRef(0);
+      const tidySeq = useRef(0);
+      const reflectSeq = useRef(0);
+      const settingsEntry = useRef(null);
+      const settingsHeading = useRef(null);
+      const dreamConsent = useRef(null);
+      const dreamSave = useRef(null);
+      const restoreFocus = useRef(false);
+      const semanticScope = useRef(null);
+      const dreamScope = useRef(null);
 
       const searchable = tab === 'memories' || tab === 'archived';
       const effectiveQuery = searchable ? query : '';
@@ -1147,6 +1205,7 @@ window.__ModuleLoader__.load({
       const canEdit = !!(detail && detail.item.state !== 'archived' && detail.item.body.length >= detail.bodyLength);
       const draftValid = !!(draft && draft.title.trim().length > 0 && draft.body.trim().length >= 5);
       const rootClass = 'folio' + (showDetail ? ' is-detail' : '');
+      const semanticDirty = !!(semanticDraft && semanticSettings && (semanticDraft.enabled !== semanticSettings.enabled || semanticDraft.url.trim() !== semanticSettings.url));
       const dreamSettings = dreamInfo && dreamInfo.settings ? dreamInfo.settings : null;
       const dreamRoutes = dreamInfo && Array.isArray(dreamInfo.routes)
         ? dreamInfo.routes.filter((route) => route && route.provider && route.model)
@@ -1160,10 +1219,11 @@ window.__ModuleLoader__.load({
           .filter((model, index, list) => list.indexOf(model) === index)
         : [];
       const dreamFields = ['enabled', 'provider', 'model', 'zone', 'start', 'end'];
-      const dreamDirty = !!(dreamDraft && dreamSettings && dreamFields.some((key) => {
-        const next = key === 'zone' ? dreamDraft.zone.trim() : dreamDraft[key];
-        return next !== dreamSettings[key];
-      }));
+      const dreamDirty = !!(dreamDraft && dreamSettings && (dreamDraft.enabled !== dreamSettings.enabled
+        || (dreamDraft.enabled && dreamFields.some((key) => {
+          const next = key === 'zone' ? dreamDraft.zone.trim() : dreamDraft[key];
+          return next !== dreamSettings[key];
+        }))));
       const dreamConsentKind = dreamDraft && dreamDraft.enabled
         && (!dreamSettings || !dreamSettings.enabled || ['provider', 'model', 'zone', 'start', 'end'].some((key) => dreamDraft[key] !== dreamSettings[key]))
         ? (dreamSettings && dreamSettings.enabled ? 'update' : 'enable')
@@ -1187,20 +1247,45 @@ window.__ModuleLoader__.load({
         }
       }, [op, scope]);
 
+      const loadSemantic = useCallback(async () => {
+        const token = ++semanticSeq.current;
+        setSemanticLoading(true);
+        setSemanticError('');
+        setSemanticSaved(false);
+        try {
+          const data = await op({ action: 'semanticSettings' });
+          if (token !== semanticSeq.current) return;
+          if (typeof data?.enabled !== 'boolean' || typeof data.url !== 'string') throw new Error();
+          setSemanticSettings(data);
+          setSemanticDraft(data);
+        } catch (caught) {
+          if (token !== semanticSeq.current) return;
+          setSemanticSettings(null);
+          setSemanticDraft(null);
+          setSemanticError(settingsErrorKey(caught, 'settings.loadError'));
+        } finally {
+          if (token === semanticSeq.current) setSemanticLoading(false);
+        }
+      }, [op]);
+
       const loadDream = useCallback(async () => {
         const token = ++dreamSeq.current;
         setDreamLoading(true);
+        setDreamSaved(false);
+        setDreamConfirm('');
         setDreamError('');
         setDreamErrorRetry('');
         try {
           const data = await op({ action: 'dreamSettings' });
           if (token !== dreamSeq.current) return;
-          if (!data || typeof data !== 'object') throw new Error(tRef.current('error.noValue'));
+          if (typeof data?.cwd !== 'string' || !data.settings) throw new Error();
           setDreamInfo(data);
           setDreamDraft(draftFromDream(data.settings));
         } catch (caught) {
           if (token !== dreamSeq.current) return;
-          setDreamError(messageOf(caught, tRef.current));
+          setDreamInfo(null);
+          setDreamDraft(null);
+          setDreamError(settingsErrorKey(caught, 'settings.loadError'));
           setDreamErrorRetry('load');
         } finally {
           if (token === dreamSeq.current) setDreamLoading(false);
@@ -1288,7 +1373,13 @@ window.__ModuleLoader__.load({
         setDreamReport(null);
         setDreamInfo(null);
         setDreamDraft(null);
-        setDreamOpen(false);
+        semanticSeq.current += 1;
+        setSemanticSettings(null);
+        setSemanticDraft(null);
+        setSemanticError('');
+        setSemanticLoading(false);
+        setSemanticSaving(false);
+        setSemanticSaved(false);
         setDreamLoading(false);
         setDreamSaving(false);
         setDreamError('');
@@ -1306,6 +1397,12 @@ window.__ModuleLoader__.load({
          invalidates every in-flight settings/reflection request. */
       useEffect(() => {
         dreamSeq.current += 1;
+        tidySeq.current += 1;
+        reflectSeq.current += 1;
+        setTidyError('');
+        setDreaming(false);
+        setReflectError('');
+        setDreamSaved(false);
         setDreamInfo(null);
         setDreamDraft(null);
         setDreamReport(null);
@@ -1327,8 +1424,29 @@ window.__ModuleLoader__.load({
       }, [refreshReviewDot]);
 
       useEffect(() => {
-        if (dreamOpen && !dreamInfo) void loadDream();
-      }, [dreamOpen, dreamInfo, loadDream]);
+        if (!settingsOpen) return;
+        if (semanticScope.current !== sessionId || (!semanticDirty && !semanticSaving)) void loadSemantic();
+        semanticScope.current = sessionId;
+      }, [settingsOpen, loadSemantic]);
+
+      useEffect(() => {
+        if (!settingsOpen) return;
+        const identity = JSON.stringify([sessionId, cwd]);
+        if (dreamScope.current !== identity || (!dreamDirty && !dreamSaving && !dreamLoading)) void loadDream();
+        dreamScope.current = identity;
+      }, [settingsOpen, loadDream, cwd]);
+
+      useEffect(() => {
+        if (settingsOpen) settingsHeading.current?.focus();
+        else if (restoreFocus.current) {
+          restoreFocus.current = false;
+          settingsEntry.current?.focus();
+        }
+      }, [settingsOpen]);
+
+      useEffect(() => {
+        if (settingsOpen && dreamConfirm) dreamConsent.current?.focus();
+      }, [settingsOpen, dreamConfirm]);
 
       useEffect(() => {
         if (!notice) return undefined;
@@ -1343,7 +1461,7 @@ window.__ModuleLoader__.load({
           const host = rootRef.current;
           if (!host || !target || typeof host.contains !== 'function' || !host.contains(target)) return;
           const editing = !!(target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable);
-          if (event.key === '/' && !editing) {
+          if (event.key === '/' && !editing && searchRef.current) {
             event.preventDefault();
             if (searchRef.current) searchRef.current.focus();
           }
@@ -1361,6 +1479,9 @@ window.__ModuleLoader__.load({
         seq.current += 1;
         detailSeq.current += 1;
         dreamSeq.current += 1;
+        semanticSeq.current += 1;
+        tidySeq.current += 1;
+        reflectSeq.current += 1;
       }, []);
 
       function fail(caught, action) {
@@ -1658,19 +1779,44 @@ window.__ModuleLoader__.load({
 
       async function runDream() {
         if (dreaming) return;
+        const token = ++tidySeq.current;
         setDreaming(true);
-        setError(null);
-        setErrorAction(null);
+        setTidyError('');
         try {
           const report = await op({ action: 'dream' });
+          if (token !== tidySeq.current) return;
           setDreamReport(report && typeof report === 'object' ? report : {});
-          notify(t('toast.dream'));
           void load(true);
           void refreshReviewDot();
         } catch (caught) {
-          fail(caught);
+          if (token === tidySeq.current) setTidyError(settingsErrorKey(caught, 'dream.localError'));
         } finally {
-          setDreaming(false);
+          if (token === tidySeq.current) setDreaming(false);
+        }
+      }
+
+      async function saveSemantic() {
+        if (!semanticDirty || semanticLoading || semanticSaving) return;
+        const problem = semanticProblem(semanticDraft);
+        if (problem) { setSemanticError(problem); return; }
+        const token = ++semanticSeq.current;
+        setSemanticSaving(true);
+        setSemanticError('');
+        setSemanticSaved(false);
+        try {
+          const data = await op({ action: 'setSemanticSettings', settings: { enabled: semanticDraft.enabled, url: semanticDraft.url.trim() } });
+          if (token !== semanticSeq.current) return;
+          if (typeof data?.enabled !== 'boolean' || typeof data.url !== 'string') throw new Error();
+          setSemanticSettings(data);
+          setSemanticDraft(data);
+          setSemanticSaved(true);
+          // A new endpoint must never receive an old manual search without a new click.
+          setLanKey('');
+          setRetrieval('');
+        } catch (caught) {
+          if (token === semanticSeq.current) setSemanticError(settingsErrorKey(caught, 'settings.saveError'));
+        } finally {
+          if (token === semanticSeq.current) setSemanticSaving(false);
         }
       }
 
@@ -1699,11 +1845,12 @@ window.__ModuleLoader__.load({
       }
 
       function dreamProblem(source) {
-        if (!source) return tRef.current('dream.invalidRoute');
+        if (!source) return 'dream.invalidRoute';
         if (!source.enabled) return '';
-        if (!source.provider || !source.model) return tRef.current('dream.invalidRoute');
-        if (!source.zone.trim()) return tRef.current('dream.invalidZone');
-        if (!TIME_RE.test(source.start) || !TIME_RE.test(source.end)) return tRef.current('dream.invalidTime');
+        if (!dreamRoutes.some((route) => route.provider === source.provider && route.model === source.model)) return 'dream.invalidRoute';
+        try { new Intl.DateTimeFormat('en', { timeZone: source.zone.trim() }); }
+        catch { return 'dream.invalidZone'; }
+        if (!TIME_RE.test(source.start) || !TIME_RE.test(source.end) || source.start === source.end) return 'dream.invalidTime';
         return '';
       }
 
@@ -1720,13 +1867,14 @@ window.__ModuleLoader__.load({
           return next;
         });
         setDreamConfirm('');
+        setDreamSaved(false);
         setDreamError('');
         setDreamErrorRetry('');
       }
 
       async function persistDream(settings) {
         if (!dreamInfo || !dreamInfo.cwd) {
-          setDreamError(tRef.current('dream.noCwd'));
+          setDreamError('dream.noCwd');
           setDreamErrorRetry('load');
           return;
         }
@@ -1742,18 +1890,20 @@ window.__ModuleLoader__.load({
           setDreamInfo(data);
           setDreamDraft(draftFromDream(data.settings));
           setDreamConfirm('');
-          notify(tRef.current('dream.saved'));
+          setDreamSaved(true);
         } catch (caught) {
           if (token !== dreamSeq.current) return;
-          setDreamError(messageOf(caught, tRef.current));
-          setDreamErrorRetry('reload');
+          const key = settingsErrorKey(caught, 'settings.saveError');
+          setDreamConfirm('');
+          setDreamError(key);
+          setDreamErrorRetry(key === 'settings.stale' ? 'reload' : '');
         } finally {
           if (token === dreamSeq.current) setDreamSaving(false);
         }
       }
 
       function submitDream() {
-        if (!dreamDraft || dreamSaving || dreamLoading) return;
+        if (!dreamDirty || dreamSaving || dreamLoading) return;
         const problem = dreamProblem(dreamDraft);
         if (problem) {
           setDreamError(problem);
@@ -1766,27 +1916,26 @@ window.__ModuleLoader__.load({
           setDreamConfirm(dreamConsentKind);
           return;
         }
-        void persistDream(cleanDreamDraft(dreamDraft));
+        // Disabling must not submit unfinished edits to now-hidden schedule fields.
+        const source = dreamDraft.enabled ? dreamDraft : { ...dreamSettings, enabled: false };
+        void persistDream(cleanDreamDraft(source));
       }
 
       async function startReflection() {
-        if (reflecting || !dreamInfo || !dreamInfo.cwd) return;
-        const token = ++dreamSeq.current;
+        if (reflecting || !dreamInfo?.cwd) return;
+        const token = ++reflectSeq.current;
         setReflecting(true);
-        setDreamError('');
-        setDreamErrorRetry('');
+        setReflected(false);
+        setReflectError('');
         try {
           const data = await op({ action: 'startReflection', expectedCwd: dreamInfo.cwd });
-          if (token !== dreamSeq.current) return;
-          if (!data || data.queued !== true) throw new Error(tRef.current('error.unknown'));
+          if (token !== reflectSeq.current) return;
+          if (data?.queued !== true) throw new Error();
           setReflected(true);
-          notify(tRef.current('dream.reflectQueued'));
         } catch (caught) {
-          if (token !== dreamSeq.current) return;
-          setDreamError(messageOf(caught, tRef.current));
-          setDreamErrorRetry('reflect');
+          if (token === reflectSeq.current) setReflectError(settingsErrorKey(caught, 'dream.reflectError'));
         } finally {
-          if (token === dreamSeq.current) setReflecting(false);
+          if (token === reflectSeq.current) setReflecting(false);
         }
       }
 
@@ -1872,15 +2021,6 @@ window.__ModuleLoader__.load({
               h('span', { className: 'folio-wordmark', 'aria-hidden': 'true' }, t('panel.wordmark'))),
             h('p', { className: 'folio-sub' }, t('panel.subtitle'))),
           h('div', { className: 'folio-headactions' },
-            h('details',{open:semanticOpen,onToggle:e=>{const open=e.currentTarget.open;setSemanticOpen(open);if(open)op({action:'semanticSettings'}).then(setSemanticDraft).catch(err=>setSemanticError(String(err.message||err)));}},
-              h('summary',null,'语义服务设置 / Semantic settings'),
-              h('p',null,'默认关闭。启用后，自动召回和手动语义搜索会将查询及符合范围的记忆标题和正文发送到此地址；敏感信息筛查不能保证完全识别。请仅填写可信服务。HTTP 不加密，可能被网络监听。关闭或服务失败时使用本地搜索。'),
-              h('p',null,'Off by default. Enabling sends queries and eligible note titles and bodies to this service for automatic recall and manual semantic search. Sensitive-data detection is imperfect. Use only a trusted service; HTTP is unencrypted. Local search remains available.'),
-              semanticDraft && h('div',null,
-                h('label',null,h('input',{type:'checkbox',checked:semanticDraft.enabled,onChange:e=>setSemanticDraft({...semanticDraft,enabled:e.target.checked})}),'启用 / Enable'),
-                h('label',null,'可信服务地址 / Trusted service URL',h('input',{type:'url',value:semanticDraft.url,placeholder:'https://example.com',onChange:e=>setSemanticDraft({...semanticDraft,url:e.target.value})})),
-                h('button',{type:'button',onClick:()=>{setSemanticError('');op({action:'setSemanticSettings',settings:semanticDraft}).then(data=>{setSemanticDraft(data);setSemanticError('已保存 / Saved')}).catch(err=>setSemanticError(String(err.message||err))) }},'保存 / Save')),
-              h('p',{role:'status'},semanticError)),
             h('button', {
               className: 'folio-btn folio-iconbtn',
               type: 'button',
@@ -1890,13 +2030,12 @@ window.__ModuleLoader__.load({
               onClick: () => { void load(true); void refreshReviewDot(); },
             }, IconRefresh()),
             h('button', {
-              className: 'folio-btn' + (dreamOpen ? ' is-active' : ''),
+              className: 'folio-btn folio-settingsentry',
               type: 'button',
-              title: t('actions.dreamHint'),
-              'aria-expanded': dreamOpen,
-              'aria-controls': 'folio-dream-panel',
-              onClick: () => setDreamOpen((open) => !open),
-            }, IconSpark(), h('span', null, t('actions.dream')), IconChevron(dreamOpen)),
+              ref: settingsEntry,
+              'data-folio-settings-entry': '',
+              onClick: () => { restoreFocus.current = true; setSettingsOpen(true); },
+            }, t('settings.title')),
             h('button', {
               className: 'folio-btn folio-btn-primary',
               type: 'button',
@@ -1904,173 +2043,123 @@ window.__ModuleLoader__.load({
             }, IconPlus(), h('span', null, t('actions.new')))));
       }
 
-      function renderDream() {
-        if (!dreamOpen) return null;
+      function settingStatus(saved, loading, loadingKey) {
+        const key = loading ? loadingKey : !saved ? 'settings.unknown' : saved.enabled ? 'settings.on' : 'settings.off';
+        return h('span', { className: 'folio-settingstate' + (!loading && saved?.enabled ? ' is-on' : ''), role: 'status' }, t(key));
+      }
+
+      function settingError(key, retryLabel, retry) {
+        if (!key) return null;
+        return h('div', { className: 'folio-dreamfoot folio-dreamerror' },
+          h('span', { role: 'alert' }, t(key)),
+          retry ? h('button', { type: 'button', className: 'folio-btn', onClick: retry }, t(retryLabel)) : null);
+      }
+
+      function settingHeading(titleKey, id, saved, loading, loadingKey) {
+        return h('div', { className: 'folio-dreamsechead' },
+          h('h3', { className: 'folio-dreamtitle', id }, t(titleKey)), settingStatus(saved, loading, loadingKey));
+      }
+
+      function renderSemanticSettings() {
+        const busy = semanticLoading || semanticSaving;
+        const change = (key, value) => {
+          setSemanticDraft((previous) => ({ ...previous, [key]: value }));
+          setSemanticError('');
+          setSemanticSaved(false);
+        };
+        return h('section', { className: 'folio-settingsection', 'aria-labelledby': 'folio-semantic-title', 'data-folio-semantic-settings': '' },
+          settingHeading('semantic.title', 'folio-semantic-title', semanticSettings, semanticLoading, 'semantic.loading'),
+          h('p', null, t('semantic.scope')),
+          h('p', { id: 'folio-semantic-privacy' }, t('semantic.privacy')),
+          !semanticDraft ? settingError(semanticError, 'actions.retry', () => { void loadSemantic(); }) :
+            h('form', { className: 'folio-dreamgrid', noValidate: true, onSubmit: (event) => { event.preventDefault(); void saveSemantic(); } },
+              h('label', { className: 'folio-dreamcheck' },
+                h('input', { type: 'checkbox', name: 'enabled', checked: semanticDraft.enabled, disabled: busy, 'aria-describedby': 'folio-semantic-privacy', onChange: (event) => change('enabled', event.target.checked) }),
+                t('semantic.enabled')),
+              h('label', { className: 'folio-field' },
+                h('span', { className: 'folio-fieldlabel' }, t('semantic.url')),
+                h('input', { type: 'url', name: 'url', value: semanticDraft.url, placeholder: 'https://example.com', maxLength: 2048, autoComplete: 'off', spellCheck: false, disabled: busy,
+                  'aria-invalid': semanticError === 'semantic.required' || semanticError === 'semantic.invalid' ? true : undefined,
+                  onChange: (event) => change('url', event.target.value) })),
+              settingError(semanticError),
+              h('div', { className: 'folio-dreamfoot' },
+                h('button', { className: 'folio-btn folio-btn-primary', type: 'submit', disabled: busy || !semanticDirty, 'data-folio-semantic-save': '' }, t(semanticSaving ? 'actions.saving' : 'semantic.save')),
+                h('span', { role: 'status', className: semanticDirty && !semanticSaved ? 'folio-dreamdirty' : undefined }, semanticSaved ? t('semantic.saved') : semanticDirty ? t('dream.unsaved') : ''))));
+      }
+
+      function renderDreamSettings() {
         const draft = dreamDraft;
-        const zone = draft ? String(draft.zone || '').trim() : '';
-        const target = t('dream.target', {
-          provider: (draft && draft.provider) || '—',
-          model: (draft && draft.model) || '—',
-          zone: zone || '—',
-          start: (draft && draft.start) || '—',
-          end: (draft && draft.end) || '—',
-        });
-        const retry = dreamErrorRetry === 'load' || dreamErrorRetry === 'reload'
-          ? h('button', {
-            className: 'folio-btn',
-            type: 'button',
-            disabled: dreamLoading,
-            onClick: () => { void loadDream(); },
-          }, dreamErrorRetry === 'load' ? t('actions.retry') : t('actions.reload'))
-          : (dreamErrorRetry === 'reflect'
-            ? h('button', {
-              className: 'folio-btn',
-              type: 'button',
-              disabled: reflecting,
-              onClick: () => { void startReflection(); },
-            }, t('actions.retry'))
-            : null);
-        const sectionHead = (title, extra) => h('div', { className: 'folio-dreamsechead' },
-          h('h4', { className: 'folio-dreamtitle' }, title), extra || null);
-        const localSection = h('div', { className: 'folio-dreamsec' },
-          sectionHead(t('dream.localTitle'),
-            h('button', { className: 'folio-btn', type: 'button', disabled: dreaming, onClick: runDream },
-              IconSpark(), h('span', null, dreaming ? t('actions.dreaming') : t('dream.localAction')))),
-          h('p', { className: 'folio-dreamdesc' }, t('dream.localDesc')));
-        const reflectSection = h('div', { className: 'folio-dreamsec' },
-          sectionHead(t('dream.reflectTitle'),
-            h('button', {
-              className: 'folio-btn',
-              type: 'button',
-              disabled: reflecting || !dreamInfo || !dreamInfo.cwd,
-              onClick: () => { void startReflection(); },
-            }, IconSpark(), h('span', null, reflecting ? t('actions.working') : t('dream.reflectAction')))),
-          h('p', { className: 'folio-dreamdesc' }, t('dream.reflectDesc')),
-          reflected ? h('p', { className: 'folio-hint' }, t('dream.reflectQueued')) : null);
-        const consentBar = dreamConfirm && draft ? h('div', { className: 'folio-dreamconfirm', role: 'group' },
-          h('p', null, dreamConfirm === 'update' ? t('dream.consentUpdate') : t('dream.consentEnable')),
-          h('p', null, t('dream.consentBody', { provider: draft.provider || '—', model: draft.model || '—' })),
-          h('p', { className: 'folio-dreamtarget' }, target),
-          h('div', { className: 'folio-dreamfoot' },
-            h('button', {
-              className: 'folio-btn',
-              type: 'button',
-              disabled: dreamSaving,
-              onClick: () => setDreamConfirm(''),
-            }, t('actions.cancel')),
-            h('button', {
-              className: 'folio-btn folio-btn-primary',
-              type: 'button',
-              disabled: dreamSaving,
-              onClick: () => { void persistDream(cleanDreamDraft(draft)); },
-            }, dreamSaving ? t('actions.saving') : (dreamConfirm === 'update' ? t('dream.confirmUpdate') : t('dream.confirmEnable'))))) : null;
-        const backgroundSection = dreamInfo ? h('div', { className: 'folio-dreamsec' },
-          sectionHead(t('dream.bgTitle'),
-            h('span', { className: 'folio-dreamcwd', title: (dreamInfo && dreamInfo.cwd) || cwd || '' },
-              t('dream.cwd', { cwd: (dreamInfo && dreamInfo.cwd) || cwd || '—' }))),
-          h('p', { className: 'folio-dreamdesc' }, t('dream.bgDesc')),
-          draft ? h('label', { className: 'folio-dreamcheck' },
-            h('input', {
-              type: 'checkbox',
-              checked: !!draft.enabled,
-              disabled: dreamSaving || dreamLoading,
-              onChange: (event) => dreamSetField('enabled', event.target.checked),
-            }),
-            h('span', null, t('dream.enabled'))) : h('p', { className: 'folio-hint' }, t('dream.noCwd')),
-          draft && !draft.enabled ? h('p', { className: 'folio-hint' }, t('dream.offHint')) : null,
-          draft && draft.enabled ? h('p', { className: 'folio-dreamtarget' }, target) : null,
-          draft ? h('div', { className: 'folio-dreamgrid' },
-            h('label', { className: 'folio-field' },
-              h('span', { className: 'folio-fieldlabel' }, t('dream.provider')),
-              h('select', {
-                value: draft.provider,
-                disabled: dreamSaving,
-                onChange: (event) => dreamSetField('provider', event.target.value),
-              },
-                h('option', { value: '' }, '—'),
-                (dreamProviders.indexOf(draft.provider) < 0 && draft.provider ? dreamProviders.concat([draft.provider]) : dreamProviders)
-                  .map((provider) => h('option', { key: 'p-' + provider, value: provider }, provider)))),
-            h('label', { className: 'folio-field' },
-              h('span', { className: 'folio-fieldlabel' }, t('dream.model')),
-              h('select', {
-                value: draft.model,
-                disabled: dreamSaving || !draft.provider,
-                onChange: (event) => dreamSetField('model', event.target.value),
-              },
-                h('option', { value: '' }, '—'),
-                (dreamModels.indexOf(draft.model) < 0 && draft.model ? dreamModels.concat([draft.model]) : dreamModels)
-                  .map((model) => h('option', { key: 'm-' + model, value: model }, model)))),
-            h('label', { className: 'folio-field' },
-              h('span', { className: 'folio-fieldlabel' }, t('dream.zone')),
-              h('input', {
-                type: 'text',
-                value: draft.zone,
-                placeholder: t('dream.zoneHint'),
-                disabled: dreamSaving,
-                onChange: (event) => dreamSetField('zone', event.target.value),
-              })),
-            h('label', { className: 'folio-field folio-dreamtime' },
-              h('span', { className: 'folio-fieldlabel' }, t('dream.start')),
-              h('input', {
-                type: 'time',
-                value: draft.start,
-                disabled: dreamSaving,
-                onChange: (event) => dreamSetField('start', event.target.value),
-              })),
-            h('label', { className: 'folio-field folio-dreamtime' },
-              h('span', { className: 'folio-fieldlabel' }, t('dream.end')),
-              h('input', {
-                type: 'time',
-                value: draft.end,
-                disabled: dreamSaving,
-                onChange: (event) => dreamSetField('end', event.target.value),
-              }))) : null,
-          draft && draft.enabled && dreamProviders.length === 0 ? h('p', { className: 'folio-hint' }, t('dream.noRoutes')) : null,
-          h('p', { className: 'folio-hint' }, t('dream.windowHint')),
-          consentBar,
-          h('div', { className: 'folio-dreamfoot' },
-            dreamDirty ? h('span', { className: 'folio-dreamdirty' }, t('dream.unsaved')) : null,
-            h('button', {
-              className: 'folio-btn folio-btn-primary',
-              type: 'button',
-              disabled: !draft || !dreamDirty || dreamSaving || dreamLoading,
-              onClick: submitDream,
-            }, dreamSaving ? t('actions.saving') : t('dream.save')))) : null;
-        const statusSection = dreamInfo ? h('div', { className: 'folio-dreamsec' },
-          sectionHead(t('dream.lastTitle')),
-          dreamInfo.last
-            ? h('p', { className: 'folio-dreamlast' }, t('dream.lastLine', {
-              status: String(dreamInfo.last.status || '—'),
-              date: String(dreamInfo.last.date || '—'),
-              proposed: toCount(dreamInfo.last.proposed),
-            }))
-            : h('p', { className: 'folio-hint' }, t('dream.lastNever')),
-          h('h4', { className: 'folio-dreamtitle' }, t('dream.suggestTitle')),
-          h('p', { className: 'folio-hint' }, t('dream.suggestHint')),
-          Array.isArray(dreamInfo.suggestions) && dreamInfo.suggestions.length
-            ? h('ul', { className: 'folio-suggest' }, dreamInfo.suggestions.map((suggestion, index) => h('li', { key: 'candidate-' + index },
-              h('b', null, String((suggestion && suggestion.title) || '')),
-              suggestion && suggestion.reason ? h('span', null, String(suggestion.reason)) : null)))
-            : h('p', { className: 'folio-hint' }, t('dream.suggestEmpty'))) : null;
-        return h('section', { className: 'folio-dream', id: 'folio-dream-panel', 'aria-label': t('dream.panelTitle') },
-          h('div', { className: 'folio-dreamhead' },
-            h('div', { className: 'folio-dreamheading' },
-              h('h3', { className: 'folio-dreamtitle' }, t('dream.panelTitle')),
-              h('p', { className: 'folio-dreamdesc' }, t('dream.panelDesc'))),
-            h('button', {
-              className: 'folio-action',
-              type: 'button',
-              'aria-label': t('actions.dismiss'),
-              title: t('actions.dismiss'),
-              onClick: () => setDreamOpen(false),
-            }, '×')),
-          dreamLoading ? h('p', { className: 'folio-hint' }, t('dream.loading')) : null,
-          dreamError ? h('div', { className: 'folio-dreamerror', role: 'alert' },
-            h('span', null, dreamError), retry) : null,
-          localSection,
-          reflectSection,
-          backgroundSection,
-          statusSection);
+        const busy = dreamSaving || dreamLoading;
+        const target = draft ? t('dream.target', { provider: draft.provider || '—', model: draft.model || '—', zone: draft.zone.trim() || '—', start: draft.start || '—', end: draft.end || '—' }) : '';
+        const savedTarget = dreamSettings?.enabled ? t('dream.target', dreamSettings) : '';
+        const field = (key, control) => h('label', { className: 'folio-field' }, h('span', { className: 'folio-fieldlabel' }, t('dream.' + key)), control);
+        const select = (key, options, disabled) => field(key, h('select', {
+          name: key, value: draft[key], disabled: busy || disabled, onChange: (event) => dreamSetField(key, event.target.value),
+        }, h('option', { value: '' }, '—'), (draft[key] && !options.includes(draft[key]) ? options.concat(draft[key]) : options).map((value) => h('option', { key: value, value }, value))));
+        const input = (key, type, props) => field(key, h('input', {
+          name: key, type, value: draft[key], disabled: busy, onChange: (event) => dreamSetField(key, event.target.value), ...props,
+        }));
+        const retry = dreamErrorRetry && !busy ? () => { void loadDream(); } : null;
+        const known = !!(draft && dreamInfo?.cwd);
+        const last = dreamInfo?.last;
+        const runStatus = last && ['ok', 'started', 'failed', 'cancelled'].includes(last.status) ? t('dream.run.' + last.status) : t('settings.unknown');
+        return h('section', { className: 'folio-settingsection', 'aria-labelledby': 'folio-dream-title', 'data-folio-dream-settings': '' },
+          settingHeading('dream.bgTitle', 'folio-dream-title', dreamSettings, dreamLoading, 'dream.loading'),
+          dreamInfo?.cwd || cwd ? h('p', null, t('dream.cwd', { cwd: dreamInfo?.cwd || cwd })) : null,
+          h('p', { id: 'folio-dream-privacy' }, t('dream.bgDesc')),
+          savedTarget ? h('p', null, savedTarget) : null,
+          !known ? settingError(dreamError || (!busy && dreamInfo ? 'dream.noCwd' : ''), 'actions.retry', retry) :
+            h('form', { className: 'folio-dreamgrid', noValidate: true, onSubmit: (event) => { event.preventDefault(); if (!dreamConfirm) submitDream(); } },
+              h('label', { className: 'folio-dreamcheck' },
+                h('input', { type: 'checkbox', name: 'enabled', checked: draft.enabled, disabled: busy, 'aria-describedby': 'folio-dream-privacy', onChange: (event) => dreamSetField('enabled', event.target.checked) }),
+                t('dream.enabled')),
+              draft.enabled ? h('div', { className: 'folio-dreamgrid' },
+                select('provider', dreamProviders, false),
+                select('model', dreamModels, !draft.provider),
+                input('zone', 'text', { placeholder: t('dream.zoneHint'), maxLength: 100, autoComplete: 'off', spellCheck: false }),
+                input('start', 'time'), input('end', 'time'),
+                !dreamProviders.length ? h('p', null, t('dream.noRoutes')) : null,
+                h('p', null, t('dream.windowHint'))) : h('p', null, t('dream.offHint')),
+              settingError(dreamError, dreamErrorRetry === 'reload' ? 'settings.reload' : 'actions.retry', retry),
+              h('div', { className: 'folio-dreamfoot' },
+                h('button', { className: 'folio-btn folio-btn-primary', type: 'submit', ref: dreamSave, disabled: busy || !dreamDirty || !!dreamConfirm, 'data-folio-dream-save': '' }, t(dreamSaving ? 'actions.saving' : 'dream.save')),
+                h('span', { role: 'status', className: dreamDirty && !dreamSaved ? 'folio-dreamdirty' : undefined }, dreamSaved ? t('dream.saved') : dreamDirty ? t('dream.unsaved') : '')),
+              dreamConfirm ? h('div', { className: 'folio-dreamconfirm', role: 'group', tabIndex: -1, ref: dreamConsent, 'aria-labelledby': 'folio-dream-consent-title', 'aria-describedby': 'folio-dream-consent-body', 'data-folio-dream-consent': '' },
+                h('h4', { id: 'folio-dream-consent-title' }, t(dreamConfirm === 'update' ? 'dream.consentUpdate' : 'dream.consentEnable')),
+                h('p', { id: 'folio-dream-consent-body' }, t('dream.consentBody', { provider: draft.provider, model: draft.model })),
+                h('p', null, target),
+                h('div', { className: 'folio-dreamfoot' },
+                  h('button', { className: 'folio-btn', type: 'button', disabled: busy, onClick: () => { setDreamConfirm(''); requestAnimationFrame(() => dreamSave.current?.focus()); } }, t('actions.cancel')),
+                  h('button', { className: 'folio-btn folio-btn-primary', type: 'button', disabled: busy, onClick: () => { void persistDream(cleanDreamDraft(draft)); } }, t(dreamSaving ? 'actions.saving' : dreamConfirm === 'update' ? 'dream.confirmUpdate' : 'dream.confirmEnable')))) : null),
+          known ? h('div', { className: 'folio-settinggroup' },
+            h('h4', null, t('dream.lastTitle')),
+            h('p', null, last ? t('dream.lastLine', { status: runStatus, date: String(last.date || '—'), proposed: toCount(last.proposed) }) : t('dream.lastNever')),
+            h('h4', null, t('dream.suggestTitle')),
+            h('p', null, t('dream.suggestHint')),
+            Array.isArray(dreamInfo.suggestions) && dreamInfo.suggestions.length
+              ? h('ul', { className: 'folio-suggest' }, dreamInfo.suggestions.map((suggestion, index) => h('li', { key: 'candidate-' + index },
+                h('b', { dir: 'auto' }, String(suggestion?.title || '')),
+                suggestion?.reason ? h('span', { dir: 'auto' }, String(suggestion.reason)) : null)))
+              : h('p', null, t('dream.suggestEmpty'))) : null,
+          h('div', { className: 'folio-settinggroup' },
+            h('h4', null, t('dream.tools')),
+            h('div', null, h('button', { className: 'folio-btn', type: 'button', disabled: dreaming, onClick: runDream }, t(dreaming ? 'actions.dreaming' : 'dream.localAction'))),
+            h('p', null, t('dream.localDesc')),
+            settingError(tidyError), renderReport(),
+            h('div', null, h('button', { className: 'folio-btn', type: 'button', disabled: reflecting || !known || dreamLoading, onClick: () => { void startReflection(); } }, t(reflecting ? 'actions.working' : 'dream.reflectAction'))),
+            h('p', null, t('dream.reflectDesc')),
+            reflected ? h('p', { role: 'status' }, t('dream.reflectQueued')) : null,
+            settingError(reflectError)));
+      }
+
+      function renderSettings() {
+        return h('div', { className: 'folio-settings', role: 'region', 'aria-labelledby': 'folio-settings-title', 'data-folio-settings': '' },
+          h('div', { className: 'folio-settingsinner' },
+            h('header', { className: 'folio-settingsheader' },
+              h('button', { className: 'folio-btn', type: 'button', 'data-folio-settings-back': '', onClick: () => setSettingsOpen(false) }, IconBack(), t('settings.back')),
+              h('h2', { className: 'folio-title', tabIndex: -1, id: 'folio-settings-title', ref: settingsHeading }, t('settings.title')),
+              h('p', null, t('settings.intro'))),
+            renderSemanticSettings(), renderDreamSettings()));
       }
 
       function renderBanner() {
@@ -2522,15 +2611,10 @@ window.__ModuleLoader__.load({
         'data-conversation-composer-overlay': '',
       },
         h('style', { 'data-folio-style': '' }, CSS),
-        renderHead(),
-        renderTabbar(),
-        renderDream(),
-        renderBanner(),
-        renderReport(),
-        h('div', { className: 'folio-body' },
-          renderListPane(),
-          renderDetailPane()),
-        renderToast());
+        settingsOpen ? renderSettings() : h(React.Fragment, null,
+          renderHead(), renderTabbar(), renderBanner(), renderReport(),
+          h('div', { className: 'folio-body' }, renderListPane(), renderDetailPane()),
+          renderToast()));
     }
 
     const inject = ['slots', 'locale', 'connection'];
