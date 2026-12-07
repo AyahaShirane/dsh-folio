@@ -1,0 +1,2566 @@
+window.__ModuleLoader__.load({
+  id: '@local/dsh-folio',
+  factory(require) {
+    'use strict';
+
+    const React = require('react');
+    const { useCallback, useEffect, useRef, useState } = React;
+    const h = React.createElement;
+
+    /** Locale namespace owned by this plugin. */
+    const NS = 'folio';
+
+    const zh = {
+      'view.tab': '记忆手帐',
+      'panel.title': '记忆手帐',
+      'panel.wordmark': 'Folio',
+      'panel.subtitle': '项目与全局记忆的校对台：检索、修订、归档。',
+      'actions.new': '记一笔',
+      'actions.dream': '整理记忆',
+      'search.lan':'语义查找', 'search.explain':'启用后将查询和当前范围的有效候选发送至您配置的可信服务；未启用时使用本地检索。','search.hybrid':'语义重排','search.local':'本地检索',
+      'actions.dreamHint': '去重、标记冲突、确认被多次引用的条目',
+      'actions.dreaming': '整理中…',
+      'actions.refresh': '刷新',
+      'actions.edit': '编辑',
+      'actions.save': '保存',
+      'actions.saving': '保存中…',
+      'actions.cancel': '取消',
+      'actions.archive': '归档',
+      'actions.archiving': '归档中…',
+      'actions.restore': '恢复',
+      'actions.restoring': '恢复中…',
+      'actions.undo': '撤销',
+      'actions.confirm': '确认',
+      'actions.back': '返回',
+      'actions.loadMore': '加载更多',
+      'actions.dismiss': '关闭',
+      'actions.retry': '重试',
+      'actions.reload': '重新读取',
+      'actions.reloadDiscard': '重新读取（放弃修改）',
+      'actions.assignProject': '归入项目',
+      'actions.assignGlobal': '归入全局',
+      'actions.adopt': '确认采用',
+      'actions.clearSearch': '清除搜索',
+      'actions.discard': '放弃修改',
+      'actions.keepEditing': '继续编辑',
+      'actions.working': '处理中…',
+      'scope.project': '本项目',
+      'scope.projectOther': '项目 · {name}',
+      'scope.projectDetail': '项目 · {name}',
+      'scope.global': '全局',
+      'scope.unassigned': '未归类',
+      'scope.all': '全部',
+      'tabs.memories': '记忆',
+      'tabs.review': '待确认',
+      'tabs.reviewCount': '待确认，{n} 条待处理',
+      'tabs.profile': '画像',
+      'tabs.archived': '已归档',
+      'search.placeholder': '搜索标题或正文',
+      'list.count': '共 {total} 条',
+      'list.matches': '{total} 条匹配',
+      'list.shown': '已显示 {shown} / {total}',
+      'list.allShown': '已全部显示',
+      'list.kindAll': '全部类型',
+      'list.loadingMore': '正在加载…',
+      'kind.fact': '事实',
+      'kind.decision': '决策',
+      'kind.preference': '偏好',
+      'kind.constraint': '约束',
+      'kind.pitfall': '教训',
+      'kind.profile': '画像',
+      'kind.rule': '规则',
+      'state.review': '待确认',
+      'state.archived': '已归档',
+      'detail.emptyTitle': '选一条记忆读一读',
+      'detail.emptyHint': '左侧是项目的记忆脊线；也可以按 / 搜索，或记一笔新的事实。',
+      'detail.loading': '正在读取…',
+      'detail.confirmRestore': '恢复这条记忆？它会重新成为有效记忆。',
+      'detail.confirmAssignProject': '把这条未归类记忆归入当前项目？',
+      'detail.confirmAssignGlobal': '把这条未归类记忆归入全局？',
+      'quality.line':'{fresh} · 文本结构 {score}/100（非真实性评分）',
+      'quality.current':'未到复核期','quality.due':'应复核，已降低注入优先级','quality.expired':'已过期，不自动引用','quality.needs-evidence':'证据不足或相矛盾，不自动引用','quality.checked':'证据日期：{date}',
+      'detail.assignHint': '未归类条目只能归入项目或全局。',
+      'detail.longBodyHint': '正文较长，加载全文后才能编辑。',
+      'detail.loadRemain': '继续加载（还有 {n} 字）',
+      'detail.rev': '第 {rev} 版',
+      'detail.id': 'ID {id}',
+      'detail.source': '来源 {source}',
+      'detail.priority': '权重 {priority}/5',
+      'detail.sourceOperator': '手动',
+      'detail.sourceAgent': '代理',
+      'detail.sourceQuote': '引用',
+      'editor.newTitle': '新条目',
+      'editor.editTitle': '编辑条目',
+      'editor.title': '标题',
+      'editor.body': '正文',
+      'editor.kind': '类型',
+      'editor.scope': '范围',
+      'editor.titlePlaceholder': '一句话说清这条记忆',
+      'editor.bodyPlaceholder': '写下可复用的事实、决定或约束…',
+      'editor.count': '{n} / {max}',
+      'editor.hint': '正文至少 5 字；不要写入密钥、令牌等敏感信息。',
+      'editor.invalid': '标题不能为空，正文至少 5 字。',
+      'editor.dirty': '有未保存的修改',
+      'outcome.existing': '已有相同记忆，已为你打开。',
+      'outcome.active': '已保存为有效记忆。',
+      'outcome.review': '已保存，等待确认。',
+      'outcome.suppressed': '已有更完整或更新的记忆，这次没有写入。',
+      'toast.archived': '已归档',
+      'toast.restored': '已恢复',
+      'toast.updated': '已更新',
+      'toast.assigned': '已归类',
+      'toast.saved': '已保存',
+      'toast.dream': '整理完成',
+      'dream.report': '检查 {reviewed} · 去重 {duplicates} · 冲突 {conflicts} · 自动确认 {profiles}',
+      'dream.panelTitle': 'Dreaming',
+      'dream.panelDesc': '本地规则整理、当前会话复盘与后台复盘，三者独立。',
+      'dream.localTitle': '本地规则整理',
+      'dream.localDesc': '在当前项目上做去重、冲突检查与自动确认；立即执行，不调用模型。',
+      'dream.localAction': '立即整理',
+      'dream.reflectTitle': '当前会话复盘',
+      'dream.reflectDesc': '让当前会话的主模型现在复盘本项目记忆，结果在聊天中查看。',
+      'dream.reflectAction': '开始复盘',
+      'dream.reflectQueued': '已排队：请转到聊天查看复盘结果。',
+      'dream.bgTitle': '后台复盘',
+      'dream.bgDesc': '按时间窗口在后台把本项目摘录发给所选模型，只生成候选建议。',
+      'dream.enabled': '启用后台复盘',
+      'dream.offHint': '默认关闭；启用后按当前项目的时区与时间窗口运行。',
+      'dream.provider': '服务商',
+      'dream.model': '模型',
+      'dream.zone': '时区',
+      'dream.zoneHint': 'IANA 时区，如 Asia/Shanghai',
+      'dream.start': '开始',
+      'dream.end': '结束',
+      'dream.windowHint': '本地时钟 HH:MM，可跨午夜。',
+      'dream.target': '当前目标：{provider}/{model} · {zone} · {start}–{end}',
+      'dream.cwd': '项目：{cwd}',
+      'dream.noRoutes': '没有可用的已安装模型路由，暂时无法启用。',
+      'dream.noCwd': '尚未读取项目信息，请重新读取设置。',
+      'dream.save': '保存设置',
+      'dream.saved': '复盘设置已保存。',
+      'dream.loading': '正在读取复盘设置…',
+      'dream.lastTitle': '上次后台复盘',
+      'dream.lastNever': '还没有后台复盘记录。',
+      'dream.lastLine': '状态 {status} · {date} · 候选 {proposed} 条',
+      'dream.suggestTitle': '候选建议',
+      'dream.suggestHint': '候选不会自动写入记忆，可由主模型在对话中核验。',
+      'dream.suggestEmpty': '暂无候选建议。',
+      'dream.consentEnable': '确认启用后台复盘？',
+      'dream.consentUpdate': '确认更新后台目标？',
+      'dream.consentBody': '启用后，本项目记忆摘录会发送给 {provider}/{model}，可能产生费用；只产生候选建议，可由主模型在对话中核验，不会自动改写记忆。',
+      'dream.confirmEnable': '确认启用',
+      'dream.confirmUpdate': '确认更新',
+      'dream.unsaved': '有未保存的修改',
+      'dream.invalidTime': '时间需为 HH:MM（可跨午夜）。',
+      'dream.invalidZone': '请填写时区。',
+      'dream.invalidRoute': '请选择服务商与模型。',
+      'empty.memories': '这个范围还没有记忆',
+      'empty.memoriesHint': '记一笔值得跨会话复用的事实，或在对话里让代理保存。',
+      'empty.search': '没有匹配的记忆',
+      'empty.searchHint': '换个关键词，或清空搜索回到全部条目。',
+      'empty.review': '没有待确认的条目',
+      'empty.reviewHint': '代理建议的记忆会先停在这里，等你确认。',
+      'empty.profile': '还没有画像条目',
+      'empty.profileHint': '代理写入的偏好、约束和规则会集中在这里。',
+      'empty.archived': '没有归档的记忆',
+      'empty.archivedHint': '归档保留可恢复的旧版本，不会删除。',
+      'error.prefix': '操作未完成：{message}',
+      'error.unknown': '未知错误',
+      'error.noSession': '缺少会话上下文',
+      'error.transport': '无法连接 Folio 服务：{message}',
+      'error.noValue': 'Folio 服务没有返回结果',
+      'aria.scope': '范围',
+      'aria.search': '搜索记忆',
+      'aria.list': '记忆列表',
+      'aria.detail': '条目详情',
+    };
+
+    const en = {
+      'view.tab': 'Memory folio',
+      'panel.title': 'Memory folio',
+      'panel.wordmark': 'Folio',
+      'panel.subtitle': 'A proofreading desk for project and global memory: search, revise, archive.',
+      'actions.new': 'New note',
+      'actions.dream': 'Tidy notes',
+      'search.lan':'Semantic search', 'search.explain':'When enabled, send this query and eligible scoped notes to your configured trusted service; otherwise search locally.','search.hybrid':'Semantic ranking','search.local':'Local search',
+      'actions.dreamHint': 'Merge duplicates, flag conflicts, and confirm repeatedly cited entries',
+      'actions.dreaming': 'Tidying…',
+      'actions.refresh': 'Refresh',
+      'actions.edit': 'Edit',
+      'actions.save': 'Save',
+      'actions.saving': 'Saving…',
+      'actions.cancel': 'Cancel',
+      'actions.archive': 'Archive',
+      'actions.archiving': 'Archiving…',
+      'actions.restore': 'Restore',
+      'actions.restoring': 'Restoring…',
+      'actions.undo': 'Undo',
+      'actions.confirm': 'Confirm',
+      'actions.back': 'Back',
+      'actions.loadMore': 'Load more',
+      'actions.dismiss': 'Dismiss',
+      'actions.retry': 'Retry',
+      'actions.reload': 'Reload',
+      'actions.reloadDiscard': 'Reload (discard changes)',
+      'actions.assignProject': 'File under project',
+      'actions.assignGlobal': 'File under global',
+      'actions.adopt': 'Accept',
+      'actions.clearSearch': 'Clear search',
+      'actions.discard': 'Discard changes',
+      'actions.keepEditing': 'Keep editing',
+      'actions.working': 'Working…',
+      'scope.project': 'This project',
+      'scope.projectOther': 'Project · {name}',
+      'scope.projectDetail': 'Project · {name}',
+      'scope.global': 'Global',
+      'scope.unassigned': 'Unfiled',
+      'scope.all': 'All',
+      'tabs.memories': 'Memories',
+      'tabs.review': 'Review',
+      'tabs.reviewCount': 'Review, {n} waiting',
+      'tabs.profile': 'Profile',
+      'tabs.archived': 'Archived',
+      'search.placeholder': 'Search titles and bodies',
+      'list.count': '{total} entries',
+      'list.matches': '{total} matches',
+      'list.shown': 'Showing {shown} of {total}',
+      'list.allShown': 'All shown',
+      'list.kindAll': 'All kinds',
+      'list.loadingMore': 'Loading…',
+      'kind.fact': 'Fact',
+      'kind.decision': 'Decision',
+      'kind.preference': 'Preference',
+      'kind.constraint': 'Constraint',
+      'kind.pitfall': 'Pitfall',
+      'kind.profile': 'Profile',
+      'kind.rule': 'Rule',
+      'state.review': 'Review',
+      'state.archived': 'Archived',
+      'detail.emptyTitle': 'Read a memory',
+      'detail.emptyHint': "The left edge is the project's memory spine. Press / to search, or write a new fact.",
+      'detail.loading': 'Opening…',
+      'detail.confirmRestore': 'Restore this memory? It becomes active again.',
+      'detail.confirmAssignProject': 'File this unfiled memory under the current project?',
+      'detail.confirmAssignGlobal': 'File this unfiled memory under global?',
+      'quality.line':'{fresh} · Text structure {score}/100 (not a truth score)',
+      'quality.current':'Not due for review','quality.due':'Review due; lower recall priority','quality.expired':'Expired; excluded from automatic recall','quality.needs-evidence':'Insufficient or conflicting evidence; not auto-recalled','quality.checked':'Evidence date: {date}',
+      'detail.assignHint': 'Unfiled entries can only be filed under a project or global.',
+      'detail.longBodyHint': 'This body is long; load it all before editing.',
+      'detail.loadRemain': 'Load the rest ({n} chars left)',
+      'detail.rev': 'rev {rev}',
+      'detail.id': 'id {id}',
+      'detail.source': 'from {source}',
+      'detail.priority': 'Priority {priority}/5',
+      'detail.sourceOperator': 'manual',
+      'detail.sourceAgent': 'agent',
+      'detail.sourceQuote': 'quote',
+      'editor.newTitle': 'New entry',
+      'editor.editTitle': 'Edit entry',
+      'editor.title': 'Title',
+      'editor.body': 'Body',
+      'editor.kind': 'Kind',
+      'editor.scope': 'Scope',
+      'editor.titlePlaceholder': 'One sentence that states the memory',
+      'editor.bodyPlaceholder': 'Write a reusable fact, decision, or constraint…',
+      'editor.count': '{n} / {max}',
+      'editor.hint': 'At least 5 characters; never store keys or tokens.',
+      'editor.invalid': 'A title is required, and the body needs at least 5 characters.',
+      'editor.dirty': 'You have unsaved changes',
+      'outcome.existing': 'The same memory exists; opened it for you.',
+      'outcome.active': 'Saved as an active memory.',
+      'outcome.review': 'Saved and waiting for review.',
+      'outcome.suppressed': 'A fuller or newer memory exists; nothing was written.',
+      'toast.archived': 'Archived',
+      'toast.restored': 'Restored',
+      'toast.updated': 'Updated',
+      'toast.assigned': 'Filed',
+      'toast.saved': 'Saved',
+      'toast.dream': 'Tidy-up finished',
+      'dream.report': 'Checked {reviewed} · deduped {duplicates} · conflicts {conflicts} · promoted {profiles}',
+      'dream.panelTitle': 'Dreaming',
+      'dream.panelDesc': 'Local tidy-up, current-session reflection, and background reflection are separate.',
+      'dream.localTitle': 'Local tidy-up',
+      'dream.localDesc': 'Deduplicate, flag conflicts, and auto-confirm within this project; runs immediately without a model.',
+      'dream.localAction': 'Tidy now',
+      'dream.reflectTitle': 'Current-session reflection',
+      'dream.reflectDesc': 'Ask this conversation\'s main model to reflect on this project now; read the result in the chat.',
+      'dream.reflectAction': 'Start reflection',
+      'dream.reflectQueued': 'Queued: switch to the chat to read the reflection.',
+      'dream.bgTitle': 'Background reflection',
+      'dream.bgDesc': 'Send this project\'s excerpts to the selected model in the background window; only candidate suggestions are produced.',
+      'dream.enabled': 'Enable background reflection',
+      'dream.offHint': 'Off by default; when enabled it runs with this project\'s time zone and window.',
+      'dream.provider': 'Provider',
+      'dream.model': 'Model',
+      'dream.zone': 'Time zone',
+      'dream.zoneHint': 'IANA zone, e.g. Asia/Shanghai',
+      'dream.start': 'Start',
+      'dream.end': 'End',
+      'dream.windowHint': 'Local clock HH:MM; an overnight window is allowed.',
+      'dream.target': 'Current target: {provider}/{model} · {zone} · {start}–{end}',
+      'dream.cwd': 'Project: {cwd}',
+      'dream.noRoutes': 'No installed model route is available, so background reflection cannot be enabled yet.',
+      'dream.noCwd': 'Project info is not loaded yet; reload the settings.',
+      'dream.save': 'Save settings',
+      'dream.saved': 'Reflection settings saved.',
+      'dream.loading': 'Loading reflection settings…',
+      'dream.lastTitle': 'Last background run',
+      'dream.lastNever': 'No background run yet.',
+      'dream.lastLine': 'Status {status} · {date} · {proposed} candidates',
+      'dream.suggestTitle': 'Candidate suggestions',
+      'dream.suggestHint': 'Candidates are never written automatically; the main model can verify them in the chat.',
+      'dream.suggestEmpty': 'No candidate suggestions yet.',
+      'dream.consentEnable': 'Enable background reflection?',
+      'dream.consentUpdate': 'Update the background target?',
+      'dream.consentBody': 'Once enabled, excerpts from this project are sent to {provider}/{model} and may incur cost. It only produces candidate suggestions, which the main model can verify in the chat; memory is never rewritten automatically.',
+      'dream.confirmEnable': 'Enable',
+      'dream.confirmUpdate': 'Update',
+      'dream.unsaved': 'Unsaved changes',
+      'dream.invalidTime': 'Times must be HH:MM (overnight allowed).',
+      'dream.invalidZone': 'Enter a time zone.',
+      'dream.invalidRoute': 'Choose a provider and model.',
+      'empty.memories': 'No memory in this scope yet',
+      'empty.memoriesHint': 'Write a fact worth reusing across sessions, or ask the agent to save one.',
+      'empty.search': 'No matching memory',
+      'empty.searchHint': 'Try another word, or clear the search.',
+      'empty.review': 'Nothing to review',
+      'empty.reviewHint': 'Memories suggested by the agent wait here for your confirmation.',
+      'empty.profile': 'No profile entries yet',
+      'empty.profileHint': 'Preferences, constraints, and rules the agent writes live here.',
+      'empty.archived': 'No archived memory',
+      'empty.archivedHint': 'Archived items are recoverable old versions, never deleted.',
+      'error.prefix': 'Action not completed: {message}',
+      'error.unknown': 'Unknown error',
+      'error.noSession': 'No session context',
+      'error.transport': 'Cannot reach the Folio service: {message}',
+      'error.noValue': 'The Folio service returned no result',
+      'aria.scope': 'Scope',
+      'aria.search': 'Search memory',
+      'aria.list': 'Memory list',
+      'aria.detail': 'Entry details',
+    };
+
+    const CSS = `
+.folio {
+  --f-text: var(--dsw-alias-label-primary, #1f2328);
+  --f-text-2: var(--dsw-alias-label-secondary, #666);
+  --f-text-3: var(--dsw-alias-label-tertiary, #888);
+  --f-bg-1: var(--dsw-alias-bg-layer-1, transparent);
+  --f-bg-3: var(--dsw-alias-bg-layer-3, #fff);
+  --f-border: var(--dsw-alias-border-l2, #d9d9d9);
+  --f-border-strong: var(--dsw-alias-border-l3, #bdbdbd);
+  --f-accent: var(--dsw-alias-brand-primary, #4f8cff);
+  --f-accent-text: var(--dsw-alias-brand-text, #4f8cff);
+  --f-on-accent: var(--dsw-alias-label-primary-foreground, var(--dsw-alias-label-on-color, #fff));
+  --f-danger: var(--dsw-alias-state-error-primary, #cf3d3d);
+  --f-warn: var(--dsw-alias-state-warn-primary, #c98a1b);
+  --f-warn-text: color-mix(in srgb, var(--f-warn) 55%, var(--f-text));
+  --f-danger-text: color-mix(in srgb, var(--f-danger) 70%, var(--f-text));
+  --f-hover: var(--dsw-alias-interactive-bg-hover, #8080801a);
+  --f-shadow: var(--dsw-elevation-panel, 0 3px 8px 0 #00000008, 0 0 16px 0 #00000005);
+  --f-mono: var(--ds-font-family-code, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+  --f-serif: ui-serif, "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--f-bg-1);
+  color: var(--f-text);
+  font-size: 13px;
+  line-height: 1.55;
+  container-type: inline-size;
+}
+.folio * { box-sizing: border-box; }
+.folio button { font-family: inherit; }
+.folio button:focus-visible,
+.folio input:focus-visible,
+.folio textarea:focus-visible,
+.folio select:focus-visible { outline: 2px solid var(--f-accent); outline-offset: 2px; }
+
+.folio-head {
+  flex: none;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 24px 10px;
+}
+.folio-titles { min-width: 0; }
+.folio-titleline { display: flex; align-items: baseline; gap: 8px; }
+.folio-title { margin: 0; font-size: 19px; line-height: 1.25; font-weight: 600; letter-spacing: .01em; }
+.folio-wordmark { font-family: var(--f-serif); font-style: italic; font-size: 12.5px; letter-spacing: .04em; color: var(--f-text-3); }
+.folio-sub { margin: 3px 0 0; font-size: 12px; color: var(--f-text-3); }
+.folio-headactions { flex: none; display: flex; align-items: center; gap: 6px; }
+
+.folio-btn {
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  border: 1px solid var(--f-border);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--f-text);
+  font-size: 12.5px;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.folio-btn:hover { background: var(--f-hover); border-color: var(--f-border-strong); }
+.folio-btn.is-active { background: var(--f-hover); border-color: var(--f-border-strong); color: var(--f-text); }
+.folio-btn:disabled { opacity: .5; cursor: not-allowed; }
+.folio-btn-primary { background: var(--f-accent); border-color: transparent; color: var(--f-on-accent); font-weight: 500; }
+.folio-btn-primary:hover { background: var(--f-accent); border-color: transparent; filter: brightness(.96); }
+.folio-btn-danger { border-color: color-mix(in srgb, var(--f-danger) 45%, transparent); color: var(--f-danger-text); }
+.folio-btn-danger:hover { background: color-mix(in srgb, var(--f-danger) 8%, transparent); border-color: var(--f-danger); }
+.folio-iconbtn { width: 30px; padding: 0; justify-content: center; color: var(--f-text-2); }
+
+.folio-tabbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 24px;
+  border-bottom: 1px solid var(--f-border);
+}
+.folio-tabs { display: flex; align-items: center; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.folio-tabs::-webkit-scrollbar { display: none; }
+.folio-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-right: 16px;
+  padding: 9px 1px 10px;
+  border: 0;
+  background: transparent;
+  color: var(--f-text-2);
+  font-size: 12.5px;
+  line-height: 1.4;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.folio-tab:hover { color: var(--f-text); }
+.folio-tab.is-active { color: var(--f-text); font-weight: 600; }
+.folio-tab.is-active::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; border-radius: 2px 2px 0 0; background: var(--f-accent); }
+.folio-dot { font-variant-numeric: tabular-nums; font-size: .85em; color: var(--f-warn); }
+
+.folio-search {
+  flex: 0 1 220px;
+  min-width: 132px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px;
+  border: 1px solid var(--f-border);
+  border-radius: 6px;
+  color: var(--f-text-3);
+}
+.folio-search:focus-within { border-color: var(--f-accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--f-accent) 15%, transparent); }
+.folio-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--f-text); font: inherit; font-size: 12.5px; }
+.folio-search input::placeholder { color: var(--f-text-3); }
+.folio-kbd { flex: none; padding: 0 4px; border: 1px solid var(--f-border); border-radius: 4px; font-size: 10px; line-height: 1.4; color: var(--f-text-3); }
+.folio-clear { border: 0; background: transparent; color: var(--f-text-3); font-size: 14px; line-height: 1; padding: 0 2px; cursor: pointer; }
+.folio-clear:hover { color: var(--f-text); }
+
+.folio-banner {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 24px 0;
+  padding: 7px 10px;
+  border: 1px solid color-mix(in srgb, var(--f-danger) 45%, transparent);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--f-danger) 7%, transparent);
+  color: var(--f-danger-text);
+  font-size: 12px;
+}
+.folio-banner > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.folio-report {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 24px 0;
+  padding: 7px 10px;
+  border: 1px solid color-mix(in srgb, var(--f-warn) 32%, transparent);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--f-warn) 6%, transparent);
+  color: var(--f-text-2);
+  font-size: 11.5px;
+}
+.folio-report > span { flex: 1; min-width: 0; }
+
+.folio-dream {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: min(48vh, 470px);
+  overflow-y: auto;
+  padding: 12px 24px 14px;
+  border-bottom: 1px solid var(--f-border);
+  background: var(--f-bg-3);
+}
+.folio-dreamhead { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.folio-dreamheading { min-width: 0; }
+.folio-dreamtitle { margin: 0; font-size: 12.5px; font-weight: 600; line-height: 1.45; color: var(--f-text); }
+.folio-dreamdesc { margin: 0; font-size: 11.5px; line-height: 1.6; color: var(--f-text-3); }
+.folio-dreamsec {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--f-border);
+  border-radius: 8px;
+  background: var(--f-bg-1);
+}
+.folio-dreamsechead { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.folio-dreamsechead .folio-btn, .folio-dreamfoot .folio-btn { height: 27px; font-size: 12px; }
+.folio-dreamcwd { max-width: 62%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10.5px; color: var(--f-text-3); }
+.folio-dreamgrid { display: flex; flex-wrap: wrap; gap: 8px; }
+.folio-dreamgrid .folio-field { flex: 1 1 120px; margin: 0; }
+.folio-dreamgrid .folio-dreamtime { flex: 0 1 96px; }
+.folio-dreamcheck { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--f-text-2); }
+.folio-dreamcheck input { accent-color: var(--f-accent); }
+.folio-dreamtarget { margin: 0; font-size: 11px; line-height: 1.55; color: var(--f-text-2); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.folio-dreamlast { margin: 0; font-size: 11.5px; color: var(--f-text-3); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.folio-dreamfoot { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+.folio-dreamdirty { margin-right: auto; font-size: 11px; color: var(--f-warn-text); }
+.folio-dreamerror {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border: 1px solid color-mix(in srgb, var(--f-danger) 40%, transparent);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--f-danger) 6%, transparent);
+  color: var(--f-danger-text);
+  font-size: 11.5px;
+}
+.folio-dreamerror > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.folio-dreamconfirm {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 9px 10px;
+  border: 1px solid color-mix(in srgb, var(--f-warn) 40%, transparent);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--f-warn) 6%, transparent);
+}
+.folio-dreamconfirm p { margin: 0; font-size: 11.5px; line-height: 1.6; color: var(--f-text-2); }
+.folio-suggest { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.folio-suggest li { padding-left: 8px; border-left: 2px solid var(--f-border-strong); }
+.folio-suggest b { display: block; font-size: 12px; font-weight: 600; line-height: 1.5; }
+.folio-suggest span { font-size: 11px; line-height: 1.55; color: var(--f-text-3); }
+
+.folio-body { flex: 1; min-height: 0; display: flex; }
+
+.folio-listpane {
+  flex: none;
+  width: clamp(300px, 38%, 420px);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--f-border);
+}
+.folio-listhead { flex: none; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 14px 8px 24px; }
+.folio-seg { display: inline-flex; border: 1px solid var(--f-border); border-radius: 6px; overflow: hidden; }
+.folio-seg button {
+  border: 0;
+  border-right: 1px solid var(--f-border);
+  background: transparent;
+  color: var(--f-text-2);
+  font-size: 11.5px;
+  line-height: 1.4;
+  padding: 4px 8px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.folio-seg button:last-child { border-right: 0; }
+.folio-seg button:hover { background: var(--f-hover); color: var(--f-text); }
+.folio-seg button.is-active { background: var(--f-hover); color: var(--f-text); font-weight: 600; }
+.folio-select {
+  height: 25px;
+  max-width: 112px;
+  padding: 0 6px;
+  border: 1px solid var(--f-border);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--f-text-2);
+  font: inherit;
+  font-size: 11.5px;
+}
+.folio-count { margin-left: auto; font-size: 11px; color: var(--f-text-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.folio-listscroll {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 0 calc(var(--dsh-composer-height, 0px) + 20px);
+}
+.folio-spine { position: absolute; left: 13px; top: 0; bottom: 0; width: 1px; background: var(--f-border); pointer-events: none; }
+.folio-row {
+  position: relative;
+  display: block;
+  width: calc(100% - 18px);
+  margin-left: 18px;
+  padding: 11px 14px 11px 16px;
+  border: 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--f-border) 75%, transparent);
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+.folio-row::before { content: ''; position: absolute; left: -5px; top: 23px; width: 7px; height: 1px; background: var(--f-border-strong); }
+.folio-row:hover { background: var(--f-hover); }
+.folio-row.is-selected { background: color-mix(in srgb, var(--f-accent) 7%, transparent); }
+.folio-row.is-selected::before { left: -9px; width: 11px; background: var(--f-accent); }
+.folio-row.is-review::before { background: var(--f-warn); }
+.folio-rowtitle { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.folio-rowtitletext { min-width: 0; font-size: 13.5px; font-weight: 600; line-height: 1.4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.folio-badge-review {
+  flex: none;
+  padding: 0 5px;
+  border: 1px solid color-mix(in srgb, var(--f-warn) 45%, transparent);
+  border-radius: 999px;
+  color: var(--f-warn-text);
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 16px;
+}
+.folio-rowsnippet {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin: 3px 0 0;
+  color: var(--f-text-2);
+  font-size: 12.5px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.folio-rowmeta { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; margin-top: 5px; color: var(--f-text-3); font-size: 11px; font-variant-numeric: tabular-nums; }
+.folio-sep { opacity: .55; }
+.folio-listfoot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 14px 9px 24px;
+  border-top: 1px solid var(--f-border);
+  color: var(--f-text-3);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.folio-linkbtn { border: 0; background: transparent; color: var(--f-accent-text); font: inherit; font-size: 11.5px; padding: 0; cursor: pointer; }
+.folio-linkbtn:hover { text-decoration: underline; }
+.folio-linkbtn:disabled { opacity: .5; cursor: not-allowed; text-decoration: none; }
+
+.folio-skel { padding: 14px 18px 14px 24px; }
+.folio-skelbar { height: 10px; margin-bottom: 8px; border-radius: 3px; background: var(--f-hover); }
+.folio-listempty { padding: 30px 24px; color: var(--f-text-3); }
+.folio-listempty h3 { margin: 0 0 6px; color: var(--f-text-2); font-size: 13.5px; font-weight: 600; }
+.folio-listempty p { margin: 0; font-size: 12px; line-height: 1.6; }
+
+.folio-detailpane { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.folio-detailhead {
+  flex: none;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 24px 9px;
+  border-bottom: 1px solid color-mix(in srgb, var(--f-border) 60%, transparent);
+}
+.folio-detailheadleft { min-width: 0; display: flex; align-items: center; gap: 8px; }
+.folio-kicker { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--f-text-3); font-size: 11px; letter-spacing: .02em; }
+.folio-detailactions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 4px; }
+.folio-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 7px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--f-text-2);
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.4;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.folio-action:hover { background: var(--f-hover); color: var(--f-text); }
+.folio-action:disabled { opacity: .45; cursor: not-allowed; background: transparent; }
+.folio-action-primary { color: var(--f-accent-text); font-weight: 600; }
+.folio-action-danger { color: var(--f-danger-text); }
+.folio-action-danger:hover { background: color-mix(in srgb, var(--f-danger) 9%, transparent); color: var(--f-danger-text); }
+.folio-back { display: none; }
+
+.folio-detailscroll { flex: 1; min-height: 0; overflow-y: auto; padding: 20px 28px calc(var(--dsh-composer-height, 0px) + 28px) 30px; }
+.folio-detailinner { max-width: 680px; }
+.folio-detailtitle { margin: 6px 0 8px; font-size: 21px; line-height: 1.35; font-weight: 600; letter-spacing: .005em; overflow-wrap: anywhere; }
+.folio-detailmeta { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; color: var(--f-text-3); font-size: 11.5px; font-variant-numeric: tabular-nums; }
+.folio-weight { height: 11px; margin-left: 2px; display: inline-flex; align-items: flex-end; gap: 2px; }
+.folio-weight i { width: 2px; height: 6px; border-radius: 1px; background: var(--f-border-strong); }
+.folio-weight i:nth-child(2) { height: 7px; }
+.folio-weight i:nth-child(3) { height: 8px; }
+.folio-weight i:nth-child(4) { height: 9px; }
+.folio-weight i:nth-child(5) { height: 10px; }
+.folio-weight i.is-on { background: var(--f-accent); }
+.folio-bodytext { max-width: 66ch; margin-top: 18px; color: var(--f-text); font-size: 13.5px; line-height: 1.85; white-space: pre-wrap; overflow-wrap: anywhere; }
+.folio-detailfoot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin-top: 24px;
+  padding-top: 10px;
+  border-top: 1px solid color-mix(in srgb, var(--f-border) 60%, transparent);
+  color: var(--f-text-3);
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.folio-detailfoot code { font-family: var(--f-mono); font-size: 10px; }
+
+.folio-confirmbar, .folio-askbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin: 8px 24px 0;
+  padding: 9px 11px;
+  border-radius: 6px;
+  font-size: 12px;
+}
+.folio-confirmbar { border: 1px solid color-mix(in srgb, var(--f-warn) 40%, transparent); background: color-mix(in srgb, var(--f-warn) 7%, transparent); }
+.folio-askbar { border: 1px solid color-mix(in srgb, var(--f-accent) 35%, transparent); background: color-mix(in srgb, var(--f-accent) 6%, transparent); }
+.folio-confirmbar > span, .folio-askbar > span { flex: 1; min-width: 180px; }
+.folio-confirmbar .folio-btn, .folio-askbar .folio-btn { height: 27px; font-size: 12px; }
+
+.folio-detailempty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 24px calc(var(--dsh-composer-height, 0px) + 24px);
+  color: var(--f-text-3);
+  text-align: center;
+}
+.folio-glyph { margin-bottom: 10px; opacity: .3; }
+.folio-detailempty h3 { margin: 0 0 6px; color: var(--f-text-2); font-size: 13.5px; font-weight: 600; }
+.folio-detailempty p { max-width: 36ch; margin: 0; font-size: 12px; line-height: 1.65; }
+
+.folio-editor { max-width: 680px; }
+.folio-field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 14px; }
+.folio-fieldlabel { display: flex; justify-content: space-between; gap: 8px; color: var(--f-text-2); font-size: 11px; letter-spacing: .02em; }
+.folio-countline { color: var(--f-text-3); font-size: 10.5px; font-variant-numeric: tabular-nums; }
+.folio-field input, .folio-field textarea, .folio-field select {
+  width: 100%;
+  border: 1px solid var(--f-border);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--f-text);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.6;
+  padding: 7px 9px;
+}
+.folio-field input:focus, .folio-field textarea:focus, .folio-field select:focus {
+  outline: none;
+  border-color: var(--f-accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--f-accent) 15%, transparent);
+}
+.folio-field textarea { min-height: 220px; resize: vertical; }
+.folio-fieldrow { display: flex; gap: 12px; flex-wrap: wrap; }
+.folio-fieldrow .folio-field { flex: 1 1 150px; }
+.folio-static { padding: 7px 0; color: var(--f-text-2); font-size: 12.5px; }
+.folio-hint { margin: 0; color: var(--f-text-3); font-size: 11px; line-height: 1.55; }
+.folio-detailhint { margin-top: 8px; }
+
+.folio-toast {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--dsh-composer-height, 0px) + 14px);
+  z-index: 30;
+  max-width: calc(100% - 40px);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 12px;
+  transform: translateX(-50%);
+  border: 1px solid var(--f-border-strong);
+  border-radius: 8px;
+  background: var(--f-bg-3);
+  box-shadow: var(--f-shadow);
+  color: var(--f-text);
+  font-size: 12px;
+}
+.folio-toastaction { border: 0; background: transparent; color: var(--f-accent-text); font: inherit; font-weight: 600; padding: 0; cursor: pointer; }
+.folio-toastaction:hover { text-decoration: underline; }
+
+.folio mark, .folio .folio-hit {
+  border-radius: 3px;
+  padding: 0 1px;
+  background: color-mix(in srgb, var(--f-warn) 35%, transparent);
+  color: inherit;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+@container (max-width: 760px) {
+  .folio-head { padding: 14px 16px 8px; }
+  .folio-title { font-size: 17px; }
+  .folio-sub { display: none; }
+  .folio-tabbar { gap: 10px; padding: 0 16px; }
+  .folio-search { flex-basis: 150px; }
+  .folio-kbd { display: none; }
+  .folio-banner, .folio-report { margin-left: 14px; margin-right: 14px; }
+  .folio-listpane { width: 100%; border-right: 0; }
+  .folio-listhead { padding-left: 16px; padding-right: 12px; }
+  .folio-listfoot { padding-left: 16px; padding-right: 12px; }
+  .folio-spine { left: 9px; }
+  .folio-row { width: calc(100% - 14px); margin-left: 14px; padding-left: 10px; padding-right: 12px; }
+  .folio-row::before { left: -4px; }
+  .folio-row.is-selected::before { left: -8px; }
+  .folio-detailpane { display: none; }
+  .folio.is-detail .folio-listpane { display: none; }
+  .folio.is-detail .folio-detailpane { display: flex; }
+  .folio-back { display: inline-flex; }
+  .folio-detailhead { padding: 8px 14px; }
+  .folio-detailscroll { padding: 16px 18px calc(var(--dsh-composer-height, 0px) + 20px); }
+  .folio-confirmbar, .folio-askbar { margin-left: 14px; margin-right: 14px; }
+  .folio-dream { max-height: 54vh; padding: 10px 12px 12px; }
+  .folio-dreamgrid .folio-field, .folio-dreamgrid .folio-dreamtime { flex-basis: 100%; }
+  .folio-dreamcwd { max-width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .folio * { transition: none !important; animation: none !important; }
+}
+`;
+
+    const KIND_ORDER = ['fact', 'decision', 'preference', 'constraint', 'pitfall', 'profile', 'rule'];
+    const WRITABLE_KINDS = ['fact', 'decision', 'preference', 'constraint', 'pitfall'];
+    const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+    /** Connection service captured in apply(); components read it lazily. */
+    let rpcConnection = null;
+
+    function messageOf(error, t) {
+      if (error && typeof error.message === 'string' && error.message) return error.message;
+      return t('error.unknown');
+    }
+
+    /**
+     * The only transport: owner-only host RPC. The business object is carried in
+     * `value`; nothing is written to the session transcript (unlike a command).
+     */
+    async function request(connection, sessionId, op, t) {
+      if (!sessionId) throw new Error(t('error.noSession'));
+      let result;
+      try {
+        const response = await fetch('/api/folio/dispatch',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({sessionId,op})});
+        if(response.status===403||response.status===401)throw Error('Owner access required');
+        result = await response.json();
+      } catch (error) {
+        throw new Error(t('error.transport', { message: (error && error.message) || String(error) }));
+      }
+      if (!result || result.ok !== true) {
+        const reason = result && result.error ? (result.error.message || result.error.code) : '';
+        throw new Error(reason || t('error.unknown'));
+      }
+      if (result.value === undefined || result.value === null) throw new Error(t('error.noValue'));
+      return result.value;
+    }
+
+    function pageArgs(state, offset) {
+      const args = { offset };
+      if (state.scope !== 'all') args.scope = state.scope;
+      if (state.tab === 'profile') {
+        args.action = 'profile';
+        return args;
+      }
+      if (state.kind) args.kind = state.kind;
+      if (state.tab === 'archived') args.state = 'archived';
+      if (state.query) {
+        args.action = 'search';
+        args.q = state.query;
+      } else {
+        args.action = 'list';
+      }
+      return args;
+    }
+
+    function appendRows(previous, next) {
+      const seen = new Set(previous.map((row) => row.id));
+      const out = previous.slice();
+      for (const row of next) {
+        if (!row || !row.id || seen.has(row.id)) continue;
+        seen.add(row.id);
+        out.push(row);
+      }
+      return out;
+    }
+
+    function mergeRows(lists) {
+      const seen = new Set();
+      const out = [];
+      for (const list of lists) {
+        for (const row of list || []) {
+          if (!row || !row.id || seen.has(row.id)) continue;
+          seen.add(row.id);
+          out.push(row);
+        }
+      }
+      out.sort((a, b) => String(b.updated || '').localeCompare(String(a.updated || '')));
+      return out;
+    }
+
+    function baseName(path) {
+      if (!path) return '';
+      const parts = String(path).split(/[\\/]+/u).filter(Boolean);
+      return parts.length > 0 ? parts[parts.length - 1] : String(path);
+    }
+
+    function scopeLabel(scope, cwd, t) {
+      if (scope === '*') return t('scope.global');
+      if (scope === ':unassigned') return t('scope.unassigned');
+      if (!scope) return '';
+      if (cwd && scope === cwd) return t('scope.project');
+      return t('scope.projectOther', { name: baseName(scope) || scope });
+    }
+
+    function scopeDetailLabel(scope, cwd, t) {
+      if (scope === '*') return t('scope.global');
+      if (scope === ':unassigned') return t('scope.unassigned');
+      return t('scope.projectDetail', { name: baseName(scope) || baseName(cwd) || '—' });
+    }
+
+    function kindLabel(kind, t) {
+      if (!kind) return '';
+      return KIND_ORDER.indexOf(kind) >= 0 ? t('kind.' + kind) : String(kind);
+    }
+
+    function sourceLabel(source, t) {
+      const raw = String(source || '');
+      const head = raw.split(':')[0];
+      const known = { operator: 'detail.sourceOperator', agent: 'detail.sourceAgent', quote: 'detail.sourceQuote' };
+      return known[head] ? t(known[head]) : (raw || '—');
+    }
+
+    function pad2(value) {
+      return value < 10 ? '0' + value : String(value);
+    }
+
+    function fmtTime(iso) {
+      const date = new Date(iso);
+      if (isNaN(date.getTime())) return '—';
+      const now = new Date();
+      const year = date.getFullYear() === now.getFullYear() ? '' : date.getFullYear() + '-';
+      return year + pad2(date.getMonth() + 1) + '-' + pad2(date.getDate()) + ' ' + pad2(date.getHours()) + ':' + pad2(date.getMinutes());
+    }
+
+    function fmtFull(iso) {
+      const date = new Date(iso);
+      if (isNaN(date.getTime())) return '—';
+      return date.getFullYear() + '-' + pad2(date.getMonth() + 1) + '-' + pad2(date.getDate()) + ' ' + pad2(date.getHours()) + ':' + pad2(date.getMinutes());
+    }
+
+    function shortId(id) {
+      const raw = String(id || '');
+      return raw.length > 10 ? raw.slice(0, 8) : raw;
+    }
+
+    function toCount(value) {
+      const n = Number(value);
+      return Number.isFinite(n) ? n : 0;
+    }
+
+    /** Highlight long-enough query tokens; returns a string or an element array. */
+    function highlight(text, query) {
+      const source = String(text == null ? '' : text);
+      const tokens = String(query || '').trim().split(/\s+/u).filter((token) => token.length >= 2);
+      if (tokens.length === 0) return source;
+      const escaped = tokens.map((token) => token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+      const pattern = new RegExp('(' + escaped.join('|') + ')', 'giu');
+      const lowered = new Set(tokens.map((token) => token.toLowerCase()));
+      const pieces = source.split(pattern);
+      if (pieces.length === 1) return source;
+      return pieces.map((piece, index) => (
+        lowered.has(piece.toLowerCase())
+          ? h('mark', { key: index, className: 'folio-hit' }, piece)
+          : piece
+      ));
+    }
+
+    function joinMeta(parts) {
+      const out = [];
+      let first = true;
+      parts.forEach((part, index) => {
+        if (part === null || part === undefined || part === '') return;
+        if (!first) out.push(h('span', { key: 'sep' + index, className: 'folio-sep', 'aria-hidden': 'true' }, '·'));
+        out.push(h('span', { key: 'part' + index }, part));
+        first = false;
+      });
+      return out;
+    }
+
+    function IconSearch() {
+      return h('svg', { width: 14, height: 14, viewBox: '0 0 16 16', fill: 'none', 'aria-hidden': 'true' },
+        h('circle', { cx: 7, cy: 7, r: 4.1, stroke: 'currentColor', strokeWidth: 1.4 }),
+        h('path', { d: 'M10.1 10.1 13.3 13.3', stroke: 'currentColor', strokeWidth: 1.4, strokeLinecap: 'round' }));
+    }
+
+    function IconPlus() {
+      return h('svg', { width: 13, height: 13, viewBox: '0 0 16 16', fill: 'none', 'aria-hidden': 'true' },
+        h('path', { d: 'M8 3.2v9.6M3.2 8h9.6', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round' }));
+    }
+
+    function IconRefresh() {
+      return h('svg', { width: 13, height: 13, viewBox: '0 0 16 16', fill: 'none', 'aria-hidden': 'true' },
+        h('path', { d: 'M13 8a5 5 0 1 1-1.45-3.5', stroke: 'currentColor', strokeWidth: 1.4, strokeLinecap: 'round' }),
+        h('path', { d: 'M13.1 2.5v3h-3', stroke: 'currentColor', strokeWidth: 1.4, strokeLinecap: 'round', strokeLinejoin: 'round' }));
+    }
+
+    function IconSpark() {
+      return h('svg', { width: 13, height: 13, viewBox: '0 0 16 16', fill: 'none', 'aria-hidden': 'true' },
+        h('path', { d: 'M8 1.8 9.2 5.6 13 6.8 9.2 8 8 11.8 6.8 8 3 6.8 6.8 5.6 8 1.8Z', fill: 'currentColor' }),
+        h('path', { d: 'M12.6 11.2 13.1 12.6 14.5 13.1 13.1 13.6 12.6 15 12.1 13.6 10.7 13.1 12.1 12.6 12.6 11.2Z', fill: 'currentColor', opacity: .55 }));
+    }
+
+    function IconChevron(open) {
+      return h('svg', {
+        width: 12,
+        height: 12,
+        viewBox: '0 0 16 16',
+        fill: 'none',
+        'aria-hidden': 'true',
+        style: { transform: open ? 'rotate(180deg)' : 'none', transition: 'transform .15s ease-out' },
+      }, h('path', { d: 'M4 6.5 8 10l4-3.5', stroke: 'currentColor', strokeWidth: 1.4, strokeLinecap: 'round', strokeLinejoin: 'round' }));
+    }
+
+    function IconEdit() {
+      return h('svg', { width: 13, height: 13, viewBox: '0 0 16 16', fill: 'none', 'aria-hidden': 'true' },
+        h('path', { d: 'M11.2 2.9 13.1 4.8 6.2 11.7 3.4 12.4 4.1 9.6 11.2 2.9Z', stroke: 'currentColor', strokeWidth: 1.4, strokeLinejoin: 'round' }));
+    }
+
+    function IconArchive() {
+      return h('svg', { width: 13, height: 13, viewBox: '0 0 16 16', fill: 'none', 'aria-hidden': 'true' },
+        h('path', { d: 'M2.6 4.4h10.8v2.2H2.6zM3.6 6.6h8.8v6.2H3.6z', stroke: 'currentColor', strokeWidth: 1.3, strokeLinejoin: 'round' }),
+        h('path', { d: 'M6.4 9.1h3.2', stroke: 'currentColor', strokeWidth: 1.3, strokeLinecap: 'round' }));
+    }
+
+    function IconRestore() {
+      return h('svg', { width: 13, height: 13, viewBox: '0 0 16 16', fill: 'none', 'aria-hidden': 'true' },
+        h('path', { d: 'M3.1 8a4.9 4.9 0 1 0 1.6-3.6', stroke: 'currentColor', strokeWidth: 1.4, strokeLinecap: 'round' }),
+        h('path', { d: 'M3 3.1v2.8h2.8', stroke: 'currentColor', strokeWidth: 1.4, strokeLinecap: 'round', strokeLinejoin: 'round' }));
+    }
+
+    function IconBack() {
+      return h('svg', { width: 13, height: 13, viewBox: '0 0 16 16', fill: 'none', 'aria-hidden': 'true' },
+        h('path', { d: 'M9.6 3.4 5.4 8l4.2 4.6', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round', strokeLinejoin: 'round' }));
+    }
+
+    function IconFolio(size) {
+      return h('svg', { width: size, height: size, viewBox: '0 0 36 36', fill: 'none', 'aria-hidden': 'true' },
+        h('path', { d: 'M17.35 9.7C14.1 8.2 10.75 7.6 7.2 8V27.1C10.75 26.7 14.1 27.3 17.35 28.8V9.7Z', fill: 'currentColor', fillOpacity: .88 }),
+        h('path', { d: 'M18.65 9.7C21.9 8.2 25.25 7.6 28.8 8V27.1C25.25 26.7 21.9 27.3 18.65 28.8V9.7Z', fill: 'currentColor', fillOpacity: .45 }),
+        h('path', { d: 'M22.15 6.7H24.75V14.4L23.45 13.35L22.15 14.4V6.7Z', fill: 'currentColor' }));
+    }
+
+    function FolioView(props) {
+      const t = typeof props.t === 'function' ? props.t : (key) => key;
+      const tRef = useRef(t);
+      tRef.current = t;
+      const sessionId = props.sessionId;
+      const selectCwd = useCallback((state) => {
+        const summary = state && state.byId ? state.byId[sessionId] : null;
+        return (summary && summary.cwd) || '';
+      }, [sessionId]);
+      const cwd = props.useSessions(selectCwd) || '';
+
+      const [tab, setTab] = useState('memories');
+      const [scope, setScope] = useState('project');
+      const [kind, setKind] = useState('');
+      const [q, setQ] = useState('');
+      const [query, setQuery] = useState('');
+      const [lanKey,setLanKey]=useState(''),[retrieval,setRetrieval]=useState('');
+      const searchKey=JSON.stringify([sessionId,cwd,scope,kind,tab,query]);
+      const [items, setItems] = useState([]);
+      const [total, setTotal] = useState(0);
+      const [loading, setLoading] = useState(true);
+      const [error, setError] = useState(null);
+      const [errorAction, setErrorAction] = useState(null);
+      const [selectedId, setSelectedId] = useState(null);
+      const [detail, setDetail] = useState(null);
+      const [detailLoading, setDetailLoading] = useState(false);
+      const [mode, setMode] = useState('empty');
+      const [draft, setDraft] = useState(null);
+      const [confirm, setConfirm] = useState(null);
+      const [askDiscard, setAskDiscard] = useState(null);
+      const [notice, setNotice] = useState(null);
+      const [dreaming, setDreaming] = useState(false);
+      const [dreamReport, setDreamReport] = useState(null);
+      const [reviewCount, setReviewCount] = useState(0);
+      const [saving, setSaving] = useState(false);
+      const [busy, setBusy] = useState('');
+      const [bodyLoading, setBodyLoading] = useState(false);
+      const [semanticOpen,setSemanticOpen]=useState(false), [semanticDraft,setSemanticDraft]=useState(null), [semanticError,setSemanticError]=useState('');
+      const [dreamOpen, setDreamOpen] = useState(false);
+      const [dreamInfo, setDreamInfo] = useState(null);
+      const [dreamDraft, setDreamDraft] = useState(null);
+      const [dreamLoading, setDreamLoading] = useState(false);
+      const [dreamSaving, setDreamSaving] = useState(false);
+      const [dreamError, setDreamError] = useState('');
+      const [dreamErrorRetry, setDreamErrorRetry] = useState('');
+      const [dreamConfirm, setDreamConfirm] = useState('');
+      const [reflecting, setReflecting] = useState(false);
+      const [reflected, setReflected] = useState(false);
+
+      const seq = useRef(0);
+      const detailSeq = useRef(0);
+      const offsetRef = useRef(0);
+      const reviewPages = useRef({ main: 0, unfiled: 0, mainTotal: 0, unfiledTotal: 0 });
+      const searchRef = useRef(null);
+      const detailScrollRef = useRef(null);
+      const rootRef = useRef(null);
+      const dreamSeq = useRef(0);
+
+      const searchable = tab === 'memories' || tab === 'archived';
+      const effectiveQuery = searchable ? query : '';
+      const showDetail = mode !== 'empty' || detailLoading;
+      const detailId = detail ? detail.item.id : null;
+      const canEdit = !!(detail && detail.item.state !== 'archived' && detail.item.body.length >= detail.bodyLength);
+      const draftValid = !!(draft && draft.title.trim().length > 0 && draft.body.trim().length >= 5);
+      const rootClass = 'folio' + (showDetail ? ' is-detail' : '');
+      const dreamSettings = dreamInfo && dreamInfo.settings ? dreamInfo.settings : null;
+      const dreamRoutes = dreamInfo && Array.isArray(dreamInfo.routes)
+        ? dreamInfo.routes.filter((route) => route && route.provider && route.model)
+        : [];
+      const dreamProviders = [];
+      for (const route of dreamRoutes) if (dreamProviders.indexOf(route.provider) < 0) dreamProviders.push(route.provider);
+      const dreamModels = dreamDraft
+        ? dreamRoutes
+          .filter((route) => route.provider === dreamDraft.provider)
+          .map((route) => route.model)
+          .filter((model, index, list) => list.indexOf(model) === index)
+        : [];
+      const dreamFields = ['enabled', 'provider', 'model', 'zone', 'start', 'end'];
+      const dreamDirty = !!(dreamDraft && dreamSettings && dreamFields.some((key) => {
+        const next = key === 'zone' ? dreamDraft.zone.trim() : dreamDraft[key];
+        return next !== dreamSettings[key];
+      }));
+      const dreamConsentKind = dreamDraft && dreamDraft.enabled
+        && (!dreamSettings || !dreamSettings.enabled || ['provider', 'model', 'zone', 'start', 'end'].some((key) => dreamDraft[key] !== dreamSettings[key]))
+        ? (dreamSettings && dreamSettings.enabled ? 'update' : 'enable')
+        : '';
+
+      /* `t` is read through the render closure; keeping it out of these deps
+         prevents a new bound `t` from re-triggering the fetch effect. */
+      const op = useCallback((payload) => request(rpcConnection, sessionId, payload, tRef.current), [sessionId]);
+
+      const refreshReviewDot = useCallback(async () => {
+        try {
+          const mainArgs = { action: 'list', state: 'review' };
+          if (scope !== 'all') mainArgs.scope = scope;
+          const [main, unfiled] = await Promise.all([
+            op(mainArgs),
+            op({ action: 'list', scope: 'unassigned', state: 'review' }),
+          ]);
+          setReviewCount(toCount(main && main.total) + toCount(unfiled && unfiled.total));
+        } catch (ignored) {
+          /* The main load surfaces failures; the dot is best-effort. */
+        }
+      }, [op, scope]);
+
+      const loadDream = useCallback(async () => {
+        const token = ++dreamSeq.current;
+        setDreamLoading(true);
+        setDreamError('');
+        setDreamErrorRetry('');
+        try {
+          const data = await op({ action: 'dreamSettings' });
+          if (token !== dreamSeq.current) return;
+          if (!data || typeof data !== 'object') throw new Error(tRef.current('error.noValue'));
+          setDreamInfo(data);
+          setDreamDraft(draftFromDream(data.settings));
+        } catch (caught) {
+          if (token !== dreamSeq.current) return;
+          setDreamError(messageOf(caught, tRef.current));
+          setDreamErrorRetry('load');
+        } finally {
+          if (token === dreamSeq.current) setDreamLoading(false);
+        }
+      }, [op]);
+
+      const load = useCallback(async (reset) => {
+        const token = ++seq.current;
+        setLoading(true);
+        setError(null);
+        setErrorAction(null);
+        try {
+          if (tab === 'review') {
+            if (reset) reviewPages.current = { main: 0, unfiled: 0, mainTotal: 0, unfiledTotal: 0 };
+            const pages = reviewPages.current;
+            const jobs = [];
+            const sources = [];
+            if (reset || pages.main < pages.mainTotal) {
+              const args = { action: 'list', state: 'review', offset: pages.main };
+              if (scope !== 'all') args.scope = scope;
+              if (kind) args.kind = kind;
+              jobs.push(op(args));
+              sources.push('main');
+            }
+            if (reset || pages.unfiled < pages.unfiledTotal) {
+              const args = { action: 'list', scope: 'unassigned', state: 'review', offset: pages.unfiled };
+              if (kind) args.kind = kind;
+              jobs.push(op(args));
+              sources.push('unfiled');
+            }
+            const results = await Promise.all(jobs);
+            if (token !== seq.current) return;
+            results.forEach((page, index) => {
+              const source = sources[index];
+              pages[source] += Array.isArray(page.items) ? page.items.length : 0;
+              pages[source + 'Total'] = toCount(page.total);
+            });
+            const lists = results.map((page) => (Array.isArray(page.items) ? page.items.filter((row) => row && row.state !== 'hidden') : []));
+            setItems((previous) => (reset ? mergeRows(lists) : mergeRows([previous].concat(lists))));
+            setTotal(pages.mainTotal + pages.unfiledTotal);
+          } else {
+            const offset = reset ? 0 : offsetRef.current;
+            const args=pageArgs({tab,scope,kind,query:effectiveQuery},offset);
+            if(tab==='memories'&&args.q&&lanKey===searchKey)args.semantic=true;
+            const data=await op(args); if(token===seq.current)setRetrieval(args.semantic?(data.mode||'local'):'');
+            if (token !== seq.current) return;
+            const rows = Array.isArray(data.items) ? data.items.filter((row) => row && row.state !== 'hidden') : [];
+            setItems((previous) => (reset ? rows : appendRows(previous, rows)));
+            setTotal(toCount(data.total));
+            offsetRef.current = offset + rows.length;
+          }
+        } catch (caught) {
+          if (token === seq.current) {
+            fail(caught, { label: tRef.current('actions.retry'), run: () => { void load(true); } });
+          }
+        } finally {
+          if (token === seq.current) setLoading(false);
+        }
+      }, [tab, scope, kind, effectiveQuery, op, lanKey, searchKey]);
+
+      useEffect(() => {
+        const timer = window.setTimeout(() => setQuery(q.trim()), 300);
+        return () => window.clearTimeout(timer);
+      }, [q]);
+
+      /* A different Session is a different memory scope: drop every panel-local
+         selection and draft so nothing from the previous Session can be saved
+         against the new one. Tab, scope, kind, and search text are preferences
+         and survive the switch. */
+      useEffect(() => {
+        seq.current += 1;
+        detailSeq.current += 1;
+        setItems([]);
+        setTotal(0);
+        setSelectedId(null);
+        setDetail(null);
+        setDetailLoading(false);
+        setMode('empty');
+        setDraft(null);
+        setConfirm(null);
+        setAskDiscard(null);
+        setError(null);
+        setErrorAction(null);
+        setNotice(null);
+        setDreamReport(null);
+        setDreamInfo(null);
+        setDreamDraft(null);
+        setDreamOpen(false);
+        setDreamLoading(false);
+        setDreamSaving(false);
+        setDreamError('');
+        setDreamErrorRetry('');
+        setDreamConfirm('');
+        setReflecting(false);
+        setReflected(false);
+        setBodyLoading(false);
+        setSaving(false);
+        setBusy('');
+      }, [sessionId]);
+
+      /* Dream settings are project-scoped: a response fetched for the previous
+         Session or cwd must never repaint the current one. Bumping the token
+         invalidates every in-flight settings/reflection request. */
+      useEffect(() => {
+        dreamSeq.current += 1;
+        setDreamInfo(null);
+        setDreamDraft(null);
+        setDreamReport(null);
+        setDreamError('');
+        setDreamErrorRetry('');
+        setDreamConfirm('');
+        setDreamLoading(false);
+        setDreamSaving(false);
+        setReflecting(false);
+        setReflected(false);
+      }, [sessionId, cwd]);
+
+      useEffect(() => {
+        void load(true);
+      }, [load]);
+
+      useEffect(() => {
+        void refreshReviewDot();
+      }, [refreshReviewDot]);
+
+      useEffect(() => {
+        if (dreamOpen && !dreamInfo) void loadDream();
+      }, [dreamOpen, dreamInfo, loadDream]);
+
+      useEffect(() => {
+        if (!notice) return undefined;
+        const timer = window.setTimeout(() => setNotice(null), notice.action ? 9000 : 5000);
+        return () => window.clearTimeout(timer);
+      }, [notice]);
+
+      useEffect(() => {
+        if (typeof window === 'undefined' || !window.document) return undefined;
+        const onKey = (event) => {
+          const target = event.target;
+          const host = rootRef.current;
+          if (!host || !target || typeof host.contains !== 'function' || !host.contains(target)) return;
+          const editing = !!(target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable);
+          if (event.key === '/' && !editing) {
+            event.preventDefault();
+            if (searchRef.current) searchRef.current.focus();
+          }
+        };
+        window.document.addEventListener('keydown', onKey);
+        return () => window.document.removeEventListener('keydown', onKey);
+      }, []);
+
+      useEffect(() => {
+        const element = detailScrollRef.current;
+        if (element) element.scrollTop = 0;
+      }, [detailId, mode]);
+
+      useEffect(() => () => {
+        seq.current += 1;
+        detailSeq.current += 1;
+        dreamSeq.current += 1;
+      }, []);
+
+      function fail(caught, action) {
+        setError(messageOf(caught, tRef.current));
+        setErrorAction(action || null);
+      }
+
+      function notify(text, action) {
+        setNotice(action ? { text, action } : { text });
+      }
+
+      function draftDirty() {
+        if (mode === 'new') return !!(draft && (draft.title.trim() || draft.body.trim()));
+        if (mode !== 'edit' || !draft || !detail) return false;
+        return draft.title !== detail.item.title || draft.body !== detail.item.body || draft.kind !== detail.item.kind;
+      }
+
+      function startNew() {
+        const preferred = kind && WRITABLE_KINDS.indexOf(kind) >= 0
+          ? kind
+          : (tab === 'profile' ? 'preference' : 'fact');
+        setDraft({
+          id: null,
+          rev: null,
+          title: '',
+          body: '',
+          kind: preferred,
+          scope: scope === 'global' ? 'global' : 'project',
+        });
+        setMode('new');
+        setSelectedId(null);
+        setDetail(null);
+        setConfirm(null);
+        setAskDiscard(null);
+      }
+
+      function beginNew() {
+        if (draftDirty()) {
+          setAskDiscard({ target: 'new' });
+          return;
+        }
+        startNew();
+      }
+
+      function loadDetail(item) {
+        const token = ++detailSeq.current;
+        setSelectedId(item.id);
+        setMode('read');
+        setDetail(null);
+        setDetailLoading(true);
+        setConfirm(null);
+        setAskDiscard(null);
+        setDraft(null);
+        setError(null);
+        setErrorAction(null);
+        const args = { action: 'get', id: item.id };
+        if (item.scope === ':unassigned') args.scope = 'unassigned';
+        op(args).then((data) => {
+          if (token !== detailSeq.current) return;
+          const got = data && data.item ? data.item : null;
+          if (!got) throw new Error(t('error.noValue'));
+          setDetail({ item: got, assessment:data.assessment, bodyLength: typeof data.bodyLength === 'number' ? data.bodyLength : got.body.length });
+          setDetailLoading(false);
+        }).catch((caught) => {
+          if (token !== detailSeq.current) return;
+          setDetailLoading(false);
+          setMode('empty');
+          setSelectedId(null);
+          fail(caught);
+        });
+      }
+
+      function selectRow(item) {
+        if (draftDirty()) {
+          setAskDiscard({ target: 'select', item });
+          return;
+        }
+        loadDetail(item);
+      }
+
+      function goBack() {
+        if (draftDirty()) {
+          setAskDiscard({ target: 'back' });
+          return;
+        }
+        setMode('empty');
+        setSelectedId(null);
+        setDetail(null);
+        setDraft(null);
+        setConfirm(null);
+      }
+
+      function beginEdit() {
+        if (!detail || !canEdit) return;
+        setDraft({
+          id: detail.item.id,
+          rev: detail.item.rev,
+          title: detail.item.title,
+          body: detail.item.body,
+          kind: detail.item.kind,
+          scope: detail.item.scope,
+        });
+        setMode('edit');
+        setConfirm(null);
+        setAskDiscard(null);
+      }
+
+      function cancelEdit() {
+        if (draftDirty()) {
+          setAskDiscard({ target: 'cancel' });
+          return;
+        }
+        setDraft(null);
+        setMode(detail ? 'read' : 'empty');
+      }
+
+      function resolveAsk(proceed) {
+        const ask = askDiscard;
+        setAskDiscard(null);
+        if (!proceed || !ask) return;
+        if (ask.target === 'select' && ask.item) {
+          setDraft(null);
+          setMode('read');
+          loadDetail(ask.item);
+        } else if (ask.target === 'back') {
+          setDraft(null);
+          setDetail(null);
+          setSelectedId(null);
+          setMode('empty');
+        } else if (ask.target === 'new') {
+          startNew();
+        } else {
+          setDraft(null);
+          setMode(detail ? 'read' : 'empty');
+        }
+      }
+
+      function outcomeText(outcome) {
+        const keys = {
+          existing: 'outcome.existing',
+          active: 'outcome.active',
+          review: 'outcome.review',
+          suppressed: 'outcome.suppressed',
+        };
+        return t(keys[outcome] || 'toast.saved');
+      }
+
+      async function submitNew() {
+        if (!draft || saving) return;
+        const title = draft.title.trim();
+        const body = draft.body.trim();
+        if (!title || body.length < 5) {
+          fail(new Error(t('editor.invalid')));
+          return;
+        }
+        setSaving(true);
+        setError(null);
+        setErrorAction(null);
+        try {
+          const data = await op({ action: 'save', kind: draft.kind, title, body, scope: draft.scope });
+          setDraft(null);
+          if (data && data.item) {
+            setDetail({ item: data.item, bodyLength: data.item.body.length });
+            setSelectedId(data.item.id);
+            setMode('read');
+          } else {
+            setSelectedId(null);
+            setDetail(null);
+            setMode('empty');
+          }
+          notify(outcomeText(data && data.outcome));
+          if (data && data.outcome === 'review' && tab !== 'review') setTab('review');
+          void load(true);
+          void refreshReviewDot();
+        } catch (caught) {
+          fail(caught);
+        } finally {
+          setSaving(false);
+        }
+      }
+
+      async function submitEdit() {
+        if (!draft || saving) return;
+        const title = draft.title.trim();
+        const body = draft.body.trim();
+        if (!title || body.length < 5) {
+          fail(new Error(t('editor.invalid')));
+          return;
+        }
+        setSaving(true);
+        setError(null);
+        setErrorAction(null);
+        try {
+          const data = await op({ action: 'update', id: draft.id, rev: draft.rev, title, body, kind: draft.kind });
+          const item = data && data.item ? data.item : null;
+          if (!item) throw new Error(t('error.noValue'));
+          setDetail({ item, bodyLength: item.body.length });
+          setDraft(null);
+          setMode('read');
+          notify(t('toast.updated'));
+          void load(true);
+        } catch (caught) {
+          fail(caught, detail ? { label: t('actions.reloadDiscard'), run: () => {
+            const target = detail.item;
+            setDraft(null);
+            loadDetail(target);
+          } } : null);
+        } finally {
+          setSaving(false);
+        }
+      }
+
+      async function archiveItem() {
+        if (!detail || busy) return;
+        const target = detail.item;
+        setBusy('archive');
+        setError(null);
+        setErrorAction(null);
+        try {
+          const data = await op({ action: 'archive', id: target.id, rev: target.rev });
+          const archived = data && data.item ? data.item : target;
+          setDetail(null);
+          setSelectedId(null);
+          setMode('empty');
+          setConfirm(null);
+          notify(t('toast.archived'), {
+            label: t('actions.undo'),
+            run: async () => {
+              try {
+                await op({ action: 'restore', id: archived.id, rev: archived.rev });
+                notify(t('toast.restored'));
+                void load(true);
+                void refreshReviewDot();
+              } catch (caught) {
+                fail(caught);
+              }
+            },
+          });
+          void load(true);
+          void refreshReviewDot();
+        } catch (caught) {
+          fail(caught);
+        } finally {
+          setBusy('');
+        }
+      }
+
+      async function doRestore() {
+        if (!detail || busy) return;
+        const target = detail.item;
+        setBusy('restore');
+        setError(null);
+        setErrorAction(null);
+        try {
+          await op({ action: 'restore', id: target.id, rev: target.rev });
+          /* The entry left this queue: archived becomes active, review is
+             adopted. Returning to the list keeps the pane and the list in
+             agreement instead of showing a row the list no longer holds. */
+          setDetail(null);
+          setSelectedId(null);
+          setMode('empty');
+          setConfirm(null);
+          notify(t('toast.restored'));
+          void load(true);
+          void refreshReviewDot();
+        } catch (caught) {
+          fail(caught);
+        } finally {
+          setBusy('');
+        }
+      }
+
+      async function doAssign(targetScope) {
+        if (!detail || busy) return;
+        const target = detail.item;
+        setBusy('assign');
+        setError(null);
+        setErrorAction(null);
+        try {
+          await op({ action: 'assign', id: target.id, rev: target.rev, scope: targetScope });
+          /* Filed out of the unfiled queue; the row is gone from this list. */
+          setDetail(null);
+          setSelectedId(null);
+          setMode('empty');
+          setConfirm(null);
+          notify(t('toast.assigned'));
+          void load(true);
+          void refreshReviewDot();
+        } catch (caught) {
+          fail(caught);
+        } finally {
+          setBusy('');
+        }
+      }
+
+      async function runDream() {
+        if (dreaming) return;
+        setDreaming(true);
+        setError(null);
+        setErrorAction(null);
+        try {
+          const report = await op({ action: 'dream' });
+          setDreamReport(report && typeof report === 'object' ? report : {});
+          notify(t('toast.dream'));
+          void load(true);
+          void refreshReviewDot();
+        } catch (caught) {
+          fail(caught);
+        } finally {
+          setDreaming(false);
+        }
+      }
+
+      function draftFromDream(settings) {
+        return {
+          enabled: !!(settings && settings.enabled),
+          provider: (settings && settings.provider) || '',
+          model: (settings && settings.model) || '',
+          zone: (settings && settings.zone) || '',
+          start: (settings && settings.start) || '',
+          end: (settings && settings.end) || '',
+          rev: settings && typeof settings.rev === 'number' ? settings.rev : 0,
+        };
+      }
+
+      function cleanDreamDraft(source) {
+        return {
+          enabled: !!source.enabled,
+          provider: String(source.provider || '').trim(),
+          model: String(source.model || '').trim(),
+          zone: String(source.zone || '').trim(),
+          start: String(source.start || ''),
+          end: String(source.end || ''),
+          rev: source.rev,
+        };
+      }
+
+      function dreamProblem(source) {
+        if (!source) return tRef.current('dream.invalidRoute');
+        if (!source.enabled) return '';
+        if (!source.provider || !source.model) return tRef.current('dream.invalidRoute');
+        if (!source.zone.trim()) return tRef.current('dream.invalidZone');
+        if (!TIME_RE.test(source.start) || !TIME_RE.test(source.end)) return tRef.current('dream.invalidTime');
+        return '';
+      }
+
+      function dreamSetField(key, value) {
+        setDreamDraft((previous) => {
+          if (!previous) return previous;
+          const next = { ...previous, [key]: value };
+          if (key === 'provider') {
+            const models = dreamRoutes
+              .filter((route) => route.provider === value)
+              .map((route) => route.model);
+            next.model = models.indexOf(previous.model) >= 0 ? previous.model : (models[0] || '');
+          }
+          return next;
+        });
+        setDreamConfirm('');
+        setDreamError('');
+        setDreamErrorRetry('');
+      }
+
+      async function persistDream(settings) {
+        if (!dreamInfo || !dreamInfo.cwd) {
+          setDreamError(tRef.current('dream.noCwd'));
+          setDreamErrorRetry('load');
+          return;
+        }
+        const token = ++dreamSeq.current;
+        setDreamSaving(true);
+        setDreamError('');
+        setDreamErrorRetry('');
+        try {
+          /* The Host rejects a form whose project changed after it was loaded. */
+          const data = await op({ action: 'setDreamSettings', expectedCwd: dreamInfo.cwd, settings });
+          if (token !== dreamSeq.current) return;
+          if (!data || typeof data !== 'object' || !data.settings) throw new Error(tRef.current('error.noValue'));
+          setDreamInfo(data);
+          setDreamDraft(draftFromDream(data.settings));
+          setDreamConfirm('');
+          notify(tRef.current('dream.saved'));
+        } catch (caught) {
+          if (token !== dreamSeq.current) return;
+          setDreamError(messageOf(caught, tRef.current));
+          setDreamErrorRetry('reload');
+        } finally {
+          if (token === dreamSeq.current) setDreamSaving(false);
+        }
+      }
+
+      function submitDream() {
+        if (!dreamDraft || dreamSaving || dreamLoading) return;
+        const problem = dreamProblem(dreamDraft);
+        if (problem) {
+          setDreamError(problem);
+          setDreamErrorRetry('');
+          return;
+        }
+        setDreamError('');
+        setDreamErrorRetry('');
+        if (dreamConsentKind) {
+          setDreamConfirm(dreamConsentKind);
+          return;
+        }
+        void persistDream(cleanDreamDraft(dreamDraft));
+      }
+
+      async function startReflection() {
+        if (reflecting || !dreamInfo || !dreamInfo.cwd) return;
+        const token = ++dreamSeq.current;
+        setReflecting(true);
+        setDreamError('');
+        setDreamErrorRetry('');
+        try {
+          const data = await op({ action: 'startReflection', expectedCwd: dreamInfo.cwd });
+          if (token !== dreamSeq.current) return;
+          if (!data || data.queued !== true) throw new Error(tRef.current('error.unknown'));
+          setReflected(true);
+          notify(tRef.current('dream.reflectQueued'));
+        } catch (caught) {
+          if (token !== dreamSeq.current) return;
+          setDreamError(messageOf(caught, tRef.current));
+          setDreamErrorRetry('reflect');
+        } finally {
+          if (token === dreamSeq.current) setReflecting(false);
+        }
+      }
+
+      function loadMoreBody() {
+        if (!detail || bodyLoading) return;
+        const targetId = detail.item.id;
+        const targetSeq = detailSeq.current;
+        setBodyLoading(true);
+        const args = { action: 'get', id: targetId, offset: detail.item.body.length };
+        if (detail.item.scope === ':unassigned') args.scope = 'unassigned';
+        op(args).then((data) => {
+          const chunk = data && data.item ? String(data.item.body || '') : '';
+          if (targetSeq === detailSeq.current) {
+            setDetail((previous) => {
+              if (!previous || previous.item.id !== targetId) return previous;
+              const body = previous.item.body + chunk;
+              const bodyLength = chunk
+                ? (typeof data.bodyLength === 'number' ? data.bodyLength : body.length)
+                : body.length;
+              return { item: { ...previous.item, body }, bodyLength };
+            });
+          }
+          setBodyLoading(false);
+        }).catch((caught) => {
+          setBodyLoading(false);
+          fail(caught);
+        });
+      }
+
+      function onLoadMore() {
+        if (loading || items.length >= total) return;
+        void load(false);
+      }
+
+      function detailKicker(item) {
+        if (!item) return '';
+        const parts = [kindLabel(item.kind, t)];
+        if (item.state === 'review') parts.push(t('state.review'));
+        if (item.state === 'archived') parts.push(t('state.archived'));
+        return parts.filter(Boolean).join(' · ');
+      }
+
+      function weightMeter(priority) {
+        const value = Math.max(0, Math.min(5, toCount(priority)));
+        return h('span', {
+          className: 'folio-weight',
+          role: 'img',
+          title: t('detail.priority', { priority: value }),
+          'aria-label': t('detail.priority', { priority: value }),
+        }, [0, 1, 2, 3, 4].map((index) => h('i', { key: index, className: index < value ? 'is-on' : '' })));
+      }
+
+      function renderSearch() {
+        return h('div', { className: 'folio-search' },
+          h('span', { 'aria-hidden': 'true' }, IconSearch()),
+          h('input', {
+            ref: searchRef,
+            type: 'text',
+            value: q,
+            placeholder: t('search.placeholder'),
+            'aria-label': t('aria.search'),
+            autoComplete: 'off',
+            spellCheck: false,
+            onChange: (event) => {setLanKey('');setRetrieval('');setQ(event.target.value)},
+            onKeyDown: (event) => {
+              if (event.key === 'Escape') {
+                setQ('');
+                if (event.currentTarget) event.currentTarget.blur();
+              }
+            },
+          }),
+          (q.trim() && query===q.trim() && tab==='memories') ? h('button',{type:'button',className:'folio-btn',title:t('search.explain'),onClick:()=>{if(lanKey===searchKey)void load(true);else setLanKey(searchKey)}},t(lanKey===searchKey && retrieval?'search.'+retrieval:'search.lan')) : null,
+          q
+            ? h('button', { className: 'folio-clear', type: 'button', onClick: () => setQ(''), 'aria-label': t('actions.clearSearch') }, '×')
+            : h('span', { className: 'folio-kbd', 'aria-hidden': 'true' }, '/'));
+      }
+
+      function renderHead() {
+        return h('div', { className: 'folio-head' },
+          h('div', { className: 'folio-titles' },
+            h('div', { className: 'folio-titleline' },
+              h('h2', { className: 'folio-title' }, t('panel.title')),
+              h('span', { className: 'folio-wordmark', 'aria-hidden': 'true' }, t('panel.wordmark'))),
+            h('p', { className: 'folio-sub' }, t('panel.subtitle'))),
+          h('div', { className: 'folio-headactions' },
+            h('details',{open:semanticOpen,onToggle:e=>{const open=e.currentTarget.open;setSemanticOpen(open);if(open)op({action:'semanticSettings'}).then(setSemanticDraft).catch(err=>setSemanticError(String(err.message||err)));}},
+              h('summary',null,'语义服务设置 / Semantic settings'),
+              h('p',null,'默认关闭。启用后，自动召回和手动语义搜索会将查询及符合范围的记忆标题和正文发送到此地址；敏感信息筛查不能保证完全识别。请仅填写可信服务。HTTP 不加密，可能被网络监听。关闭或服务失败时使用本地搜索。'),
+              h('p',null,'Off by default. Enabling sends queries and eligible note titles and bodies to this service for automatic recall and manual semantic search. Sensitive-data detection is imperfect. Use only a trusted service; HTTP is unencrypted. Local search remains available.'),
+              semanticDraft && h('div',null,
+                h('label',null,h('input',{type:'checkbox',checked:semanticDraft.enabled,onChange:e=>setSemanticDraft({...semanticDraft,enabled:e.target.checked})}),'启用 / Enable'),
+                h('label',null,'可信服务地址 / Trusted service URL',h('input',{type:'url',value:semanticDraft.url,placeholder:'https://example.com',onChange:e=>setSemanticDraft({...semanticDraft,url:e.target.value})})),
+                h('button',{type:'button',onClick:()=>{setSemanticError('');op({action:'setSemanticSettings',settings:semanticDraft}).then(data=>{setSemanticDraft(data);setSemanticError('已保存 / Saved')}).catch(err=>setSemanticError(String(err.message||err))) }},'保存 / Save')),
+              h('p',{role:'status'},semanticError)),
+            h('button', {
+              className: 'folio-btn folio-iconbtn',
+              type: 'button',
+              title: t('actions.refresh'),
+              'aria-label': t('actions.refresh'),
+              disabled: loading,
+              onClick: () => { void load(true); void refreshReviewDot(); },
+            }, IconRefresh()),
+            h('button', {
+              className: 'folio-btn' + (dreamOpen ? ' is-active' : ''),
+              type: 'button',
+              title: t('actions.dreamHint'),
+              'aria-expanded': dreamOpen,
+              'aria-controls': 'folio-dream-panel',
+              onClick: () => setDreamOpen((open) => !open),
+            }, IconSpark(), h('span', null, t('actions.dream')), IconChevron(dreamOpen)),
+            h('button', {
+              className: 'folio-btn folio-btn-primary',
+              type: 'button',
+              onClick: beginNew,
+            }, IconPlus(), h('span', null, t('actions.new')))));
+      }
+
+      function renderDream() {
+        if (!dreamOpen) return null;
+        const draft = dreamDraft;
+        const zone = draft ? String(draft.zone || '').trim() : '';
+        const target = t('dream.target', {
+          provider: (draft && draft.provider) || '—',
+          model: (draft && draft.model) || '—',
+          zone: zone || '—',
+          start: (draft && draft.start) || '—',
+          end: (draft && draft.end) || '—',
+        });
+        const retry = dreamErrorRetry === 'load' || dreamErrorRetry === 'reload'
+          ? h('button', {
+            className: 'folio-btn',
+            type: 'button',
+            disabled: dreamLoading,
+            onClick: () => { void loadDream(); },
+          }, dreamErrorRetry === 'load' ? t('actions.retry') : t('actions.reload'))
+          : (dreamErrorRetry === 'reflect'
+            ? h('button', {
+              className: 'folio-btn',
+              type: 'button',
+              disabled: reflecting,
+              onClick: () => { void startReflection(); },
+            }, t('actions.retry'))
+            : null);
+        const sectionHead = (title, extra) => h('div', { className: 'folio-dreamsechead' },
+          h('h4', { className: 'folio-dreamtitle' }, title), extra || null);
+        const localSection = h('div', { className: 'folio-dreamsec' },
+          sectionHead(t('dream.localTitle'),
+            h('button', { className: 'folio-btn', type: 'button', disabled: dreaming, onClick: runDream },
+              IconSpark(), h('span', null, dreaming ? t('actions.dreaming') : t('dream.localAction')))),
+          h('p', { className: 'folio-dreamdesc' }, t('dream.localDesc')));
+        const reflectSection = h('div', { className: 'folio-dreamsec' },
+          sectionHead(t('dream.reflectTitle'),
+            h('button', {
+              className: 'folio-btn',
+              type: 'button',
+              disabled: reflecting || !dreamInfo || !dreamInfo.cwd,
+              onClick: () => { void startReflection(); },
+            }, IconSpark(), h('span', null, reflecting ? t('actions.working') : t('dream.reflectAction')))),
+          h('p', { className: 'folio-dreamdesc' }, t('dream.reflectDesc')),
+          reflected ? h('p', { className: 'folio-hint' }, t('dream.reflectQueued')) : null);
+        const consentBar = dreamConfirm && draft ? h('div', { className: 'folio-dreamconfirm', role: 'group' },
+          h('p', null, dreamConfirm === 'update' ? t('dream.consentUpdate') : t('dream.consentEnable')),
+          h('p', null, t('dream.consentBody', { provider: draft.provider || '—', model: draft.model || '—' })),
+          h('p', { className: 'folio-dreamtarget' }, target),
+          h('div', { className: 'folio-dreamfoot' },
+            h('button', {
+              className: 'folio-btn',
+              type: 'button',
+              disabled: dreamSaving,
+              onClick: () => setDreamConfirm(''),
+            }, t('actions.cancel')),
+            h('button', {
+              className: 'folio-btn folio-btn-primary',
+              type: 'button',
+              disabled: dreamSaving,
+              onClick: () => { void persistDream(cleanDreamDraft(draft)); },
+            }, dreamSaving ? t('actions.saving') : (dreamConfirm === 'update' ? t('dream.confirmUpdate') : t('dream.confirmEnable'))))) : null;
+        const backgroundSection = dreamInfo ? h('div', { className: 'folio-dreamsec' },
+          sectionHead(t('dream.bgTitle'),
+            h('span', { className: 'folio-dreamcwd', title: (dreamInfo && dreamInfo.cwd) || cwd || '' },
+              t('dream.cwd', { cwd: (dreamInfo && dreamInfo.cwd) || cwd || '—' }))),
+          h('p', { className: 'folio-dreamdesc' }, t('dream.bgDesc')),
+          draft ? h('label', { className: 'folio-dreamcheck' },
+            h('input', {
+              type: 'checkbox',
+              checked: !!draft.enabled,
+              disabled: dreamSaving || dreamLoading,
+              onChange: (event) => dreamSetField('enabled', event.target.checked),
+            }),
+            h('span', null, t('dream.enabled'))) : h('p', { className: 'folio-hint' }, t('dream.noCwd')),
+          draft && !draft.enabled ? h('p', { className: 'folio-hint' }, t('dream.offHint')) : null,
+          draft && draft.enabled ? h('p', { className: 'folio-dreamtarget' }, target) : null,
+          draft ? h('div', { className: 'folio-dreamgrid' },
+            h('label', { className: 'folio-field' },
+              h('span', { className: 'folio-fieldlabel' }, t('dream.provider')),
+              h('select', {
+                value: draft.provider,
+                disabled: dreamSaving,
+                onChange: (event) => dreamSetField('provider', event.target.value),
+              },
+                h('option', { value: '' }, '—'),
+                (dreamProviders.indexOf(draft.provider) < 0 && draft.provider ? dreamProviders.concat([draft.provider]) : dreamProviders)
+                  .map((provider) => h('option', { key: 'p-' + provider, value: provider }, provider)))),
+            h('label', { className: 'folio-field' },
+              h('span', { className: 'folio-fieldlabel' }, t('dream.model')),
+              h('select', {
+                value: draft.model,
+                disabled: dreamSaving || !draft.provider,
+                onChange: (event) => dreamSetField('model', event.target.value),
+              },
+                h('option', { value: '' }, '—'),
+                (dreamModels.indexOf(draft.model) < 0 && draft.model ? dreamModels.concat([draft.model]) : dreamModels)
+                  .map((model) => h('option', { key: 'm-' + model, value: model }, model)))),
+            h('label', { className: 'folio-field' },
+              h('span', { className: 'folio-fieldlabel' }, t('dream.zone')),
+              h('input', {
+                type: 'text',
+                value: draft.zone,
+                placeholder: t('dream.zoneHint'),
+                disabled: dreamSaving,
+                onChange: (event) => dreamSetField('zone', event.target.value),
+              })),
+            h('label', { className: 'folio-field folio-dreamtime' },
+              h('span', { className: 'folio-fieldlabel' }, t('dream.start')),
+              h('input', {
+                type: 'time',
+                value: draft.start,
+                disabled: dreamSaving,
+                onChange: (event) => dreamSetField('start', event.target.value),
+              })),
+            h('label', { className: 'folio-field folio-dreamtime' },
+              h('span', { className: 'folio-fieldlabel' }, t('dream.end')),
+              h('input', {
+                type: 'time',
+                value: draft.end,
+                disabled: dreamSaving,
+                onChange: (event) => dreamSetField('end', event.target.value),
+              }))) : null,
+          draft && draft.enabled && dreamProviders.length === 0 ? h('p', { className: 'folio-hint' }, t('dream.noRoutes')) : null,
+          h('p', { className: 'folio-hint' }, t('dream.windowHint')),
+          consentBar,
+          h('div', { className: 'folio-dreamfoot' },
+            dreamDirty ? h('span', { className: 'folio-dreamdirty' }, t('dream.unsaved')) : null,
+            h('button', {
+              className: 'folio-btn folio-btn-primary',
+              type: 'button',
+              disabled: !draft || !dreamDirty || dreamSaving || dreamLoading,
+              onClick: submitDream,
+            }, dreamSaving ? t('actions.saving') : t('dream.save')))) : null;
+        const statusSection = dreamInfo ? h('div', { className: 'folio-dreamsec' },
+          sectionHead(t('dream.lastTitle')),
+          dreamInfo.last
+            ? h('p', { className: 'folio-dreamlast' }, t('dream.lastLine', {
+              status: String(dreamInfo.last.status || '—'),
+              date: String(dreamInfo.last.date || '—'),
+              proposed: toCount(dreamInfo.last.proposed),
+            }))
+            : h('p', { className: 'folio-hint' }, t('dream.lastNever')),
+          h('h4', { className: 'folio-dreamtitle' }, t('dream.suggestTitle')),
+          h('p', { className: 'folio-hint' }, t('dream.suggestHint')),
+          Array.isArray(dreamInfo.suggestions) && dreamInfo.suggestions.length
+            ? h('ul', { className: 'folio-suggest' }, dreamInfo.suggestions.map((suggestion, index) => h('li', { key: 'candidate-' + index },
+              h('b', null, String((suggestion && suggestion.title) || '')),
+              suggestion && suggestion.reason ? h('span', null, String(suggestion.reason)) : null)))
+            : h('p', { className: 'folio-hint' }, t('dream.suggestEmpty'))) : null;
+        return h('section', { className: 'folio-dream', id: 'folio-dream-panel', 'aria-label': t('dream.panelTitle') },
+          h('div', { className: 'folio-dreamhead' },
+            h('div', { className: 'folio-dreamheading' },
+              h('h3', { className: 'folio-dreamtitle' }, t('dream.panelTitle')),
+              h('p', { className: 'folio-dreamdesc' }, t('dream.panelDesc'))),
+            h('button', {
+              className: 'folio-action',
+              type: 'button',
+              'aria-label': t('actions.dismiss'),
+              title: t('actions.dismiss'),
+              onClick: () => setDreamOpen(false),
+            }, '×')),
+          dreamLoading ? h('p', { className: 'folio-hint' }, t('dream.loading')) : null,
+          dreamError ? h('div', { className: 'folio-dreamerror', role: 'alert' },
+            h('span', null, dreamError), retry) : null,
+          localSection,
+          reflectSection,
+          backgroundSection,
+          statusSection);
+      }
+
+      function renderBanner() {
+        if (!error) return null;
+        return h('div', { className: 'folio-banner', role: 'alert' },
+          h('span', null, t('error.prefix', { message: error })),
+          errorAction
+            ? h('button', {
+              className: 'folio-action',
+              type: 'button',
+              onClick: () => {
+                const run = errorAction.run;
+                setError(null);
+                setErrorAction(null);
+                run();
+              },
+            }, errorAction.label)
+            : null,
+          h('button', {
+            className: 'folio-action',
+            type: 'button',
+            'aria-label': t('actions.dismiss'),
+            onClick: () => { setError(null); setErrorAction(null); },
+          }, '×'));
+      }
+
+      function renderTabbar() {
+        const tabs = [
+          ['memories', t('tabs.memories')],
+          ['review', t('tabs.review')],
+          ['profile', t('tabs.profile')],
+          ['archived', t('tabs.archived')],
+        ];
+        return h('div', { className: 'folio-tabbar' },
+          h('div', { className: 'folio-tabs', role: 'group', 'aria-label': t('panel.title') },
+            tabs.map(([key, label]) => h('button', {
+              key,
+              type: 'button',
+              className: 'folio-tab' + (tab === key ? ' is-active' : ''),
+              'aria-pressed': tab === key,
+              'aria-label': key === 'review' && reviewCount > 0 ? t('tabs.reviewCount', { n: reviewCount }) : undefined,
+              onClick: () => {if(scope==='unassigned' && key!=='archived')setScope('project');setTab(key)},
+            }, label, key === 'review' && reviewCount > 0
+              ? h('span', { className: 'folio-dot', 'aria-hidden': 'true' }, reviewCount)
+              : null))),
+          searchable ? renderSearch() : null);
+      }
+
+      function renderReport() {
+        if (!dreamReport) return null;
+        const report = {
+          reviewed: toCount(dreamReport.reviewed),
+          duplicates: toCount(dreamReport.duplicates),
+          conflicts: toCount(dreamReport.conflicts),
+          profiles: toCount(dreamReport.profiles),
+        };
+        return h('div', { className: 'folio-report', role: 'status' },
+          h('span', { 'aria-hidden': 'true' }, IconSpark()),
+          h('span', null, t('dream.report', report)),
+          h('button', {
+            className: 'folio-action',
+            type: 'button',
+            'aria-label': t('actions.dismiss'),
+            onClick: () => setDreamReport(null),
+          }, '×'));
+      }
+
+      function renderScopeSeg() {
+        const options = [
+          ['project', t('scope.project')],
+          ['global', t('scope.global')],
+          ['all', t('scope.all')],
+          ...(tab==='archived'?[['unassigned',t('scope.unassigned')]]:[]),
+        ];
+        return h('div', { className: 'folio-seg', role: 'group', 'aria-label': t('aria.scope') },
+          options.map(([key, label]) => h('button', {
+            key,
+            type: 'button',
+            className: scope === key ? 'is-active' : '',
+            'aria-pressed': scope === key,
+            onClick: () => setScope(key),
+          }, label)));
+      }
+
+      function renderSkeletons() {
+        return [0, 1, 2, 3].map((index) => h('div', { className: 'folio-skel', key: 'skel' + index },
+          h('div', { className: 'folio-skelbar', style: { width: index % 2 === 0 ? '62%' : '48%' } }),
+          h('div', { className: 'folio-skelbar', style: { width: '92%' } }),
+          h('div', { className: 'folio-skelbar', style: { width: '38%' } })));
+      }
+
+      function renderListEmpty() {
+        const keys = tab === 'review'
+          ? ['empty.review', 'empty.reviewHint']
+          : tab === 'archived'
+            ? ['empty.archived', 'empty.archivedHint']
+            : tab === 'profile'
+              ? ['empty.profile', 'empty.profileHint']
+              : effectiveQuery
+                ? ['empty.search', 'empty.searchHint']
+                : ['empty.memories', 'empty.memoriesHint'];
+        return h('div', { className: 'folio-listempty' },
+          h('h3', null, t(keys[0])),
+          h('p', null, t(keys[1])));
+      }
+
+      function renderRow(item) {
+        const review = item.state === 'review';
+        const meta = [
+          kindLabel(item.kind, t),
+          scopeLabel(item.scope, cwd, t),
+          fmtTime(item.updated),
+        ];
+        return h('button', {
+          key: item.id,
+          type: 'button',
+          className: 'folio-row' + (selectedId === item.id ? ' is-selected' : '') + (review ? ' is-review' : ''),
+          title: item.title,
+          onClick: () => selectRow(item),
+        },
+          h('span', { className: 'folio-rowtitle' },
+            h('span', { className: 'folio-rowtitletext' }, highlight(item.title, effectiveQuery)),
+            review ? h('span', { className: 'folio-badge-review' }, t('state.review')) : null),
+          h('span', { className: 'folio-rowsnippet' }, highlight(item.body, effectiveQuery)),
+          h('span', { className: 'folio-rowmeta' }, joinMeta(meta)));
+      }
+
+      function renderListPane() {
+        const count = effectiveQuery ? t('list.matches', { total }) : t('list.count', { total });
+        return h('div', { className: 'folio-listpane', role: 'region', 'aria-label': t('aria.list') },
+          h('div', { className: 'folio-listhead' },
+            renderScopeSeg(),
+            tab === 'profile'
+              ? null
+              : h('select', {
+                className: 'folio-select',
+                value: kind,
+                'aria-label': t('editor.kind'),
+                onChange: (event) => setKind(event.target.value),
+              },
+                h('option', { value: '' }, t('list.kindAll')),
+                KIND_ORDER.map((key) => h('option', { key, value: key }, kindLabel(key, t)))),
+            h('span', { className: 'folio-count' }, count)),
+          h('div', {
+            className: 'folio-listscroll',
+            'aria-busy': loading ? 'true' : 'false',
+          },
+            h('span', { className: 'folio-spine', 'aria-hidden': 'true' }),
+            loading && items.length === 0
+              ? renderSkeletons()
+              : items.length === 0
+                ? renderListEmpty()
+                : items.map(renderRow)),
+          items.length > 0
+            ? h('div', { className: 'folio-listfoot' },
+              h('span', null, items.length < total
+                ? t('list.shown', { shown: items.length, total })
+                : t('list.allShown')),
+              items.length < total
+                ? h('button', {
+                  className: 'folio-linkbtn',
+                  type: 'button',
+                  disabled: loading,
+                  onClick: onLoadMore,
+                }, loading ? t('list.loadingMore') : t('actions.loadMore'))
+                : null)
+            : null);
+      }
+
+      function renderConfirm() {
+        if (!confirm) return null;
+        const text = confirm.kind === 'restore'
+          ? t('detail.confirmRestore')
+          : confirm.scope === 'global'
+            ? t('detail.confirmAssignGlobal')
+            : t('detail.confirmAssignProject');
+        return h('div', { className: 'folio-confirmbar' },
+          h('span', null, text),
+          h('button', {
+            className: 'folio-btn',
+            type: 'button',
+            disabled: !!busy,
+            onClick: () => setConfirm(null),
+          }, t('actions.cancel')),
+          h('button', {
+            className: 'folio-btn folio-btn-primary',
+            type: 'button',
+            disabled: !!busy,
+            onClick: () => {
+              if (confirm.kind === 'restore') doRestore();
+              else doAssign(confirm.scope);
+            },
+          }, busy ? t('actions.working') : t('actions.confirm')));
+      }
+
+      function renderAsk() {
+        if (!askDiscard) return null;
+        return h('div', { className: 'folio-askbar', role: 'alert' },
+          h('span', null, t('editor.dirty')),
+          h('button', { className: 'folio-btn', type: 'button', onClick: () => resolveAsk(false) }, t('actions.keepEditing')),
+          h('button', { className: 'folio-btn folio-btn-danger', type: 'button', onClick: () => resolveAsk(true) }, t('actions.discard')));
+      }
+
+      function renderReadActions() {
+        if (!detail) return null;
+        const item = detail.item;
+        const actions = [];
+        actions.push(h('button', {
+          key: 'reload',
+          className: 'folio-action',
+          type: 'button',
+          title: t('actions.reload'),
+          'aria-label': t('actions.reload'),
+          onClick: () => loadDetail(item),
+        }, IconRefresh()));
+        if (item.state === 'archived') {
+          actions.push(h('button', {
+            key: 'restore',
+            className: 'folio-action folio-action-primary',
+            type: 'button',
+            disabled: busy === 'restore',
+            onClick: () => setConfirm({ kind: 'restore' }),
+          }, IconRestore(), h('span', null, busy === 'restore' ? t('actions.restoring') : t('actions.restore'))));
+        } else if (item.scope === ':unassigned') {
+          actions.push(h('button', {
+            key: 'assignProject',
+            className: 'folio-action',
+            type: 'button',
+            disabled: busy === 'assign',
+            onClick: () => setConfirm({ kind: 'assign', scope: 'project' }),
+          }, t('actions.assignProject')));
+          actions.push(h('button', {
+            key: 'assignGlobal',
+            className: 'folio-action',
+            type: 'button',
+            disabled: busy === 'assign',
+            onClick: () => setConfirm({ kind: 'assign', scope: 'global' }),
+          }, t('actions.assignGlobal')));
+        } else {
+          if (item.state === 'review') {
+            actions.push(h('button', {
+              key: 'adopt',
+              className: 'folio-action folio-action-primary',
+              type: 'button',
+              disabled: busy === 'restore',
+              onClick: () => setConfirm({ kind: 'restore' }),
+            }, h('span', null, t('actions.adopt'))));
+          }
+          actions.push(h('button', {
+            key: 'edit',
+            className: 'folio-action',
+            type: 'button',
+            disabled: !canEdit,
+            title: canEdit ? t('actions.edit') : t('detail.longBodyHint'),
+            onClick: beginEdit,
+          }, IconEdit(), h('span', null, t('actions.edit'))));
+          actions.push(h('button', {
+            key: 'archive',
+            className: 'folio-action folio-action-danger',
+            type: 'button',
+            disabled: busy === 'archive',
+            onClick: archiveItem,
+          }, IconArchive(), h('span', null, busy === 'archive' ? t('actions.archiving') : t('actions.archive'))));
+        }
+        return actions;
+      }
+
+      function renderEditorActions() {
+        return [
+          h('button', {
+            key: 'cancel',
+            className: 'folio-action',
+            type: 'button',
+            disabled: saving,
+            onClick: cancelEdit,
+          }, t('actions.cancel')),
+          h('button', {
+            key: 'save',
+            className: 'folio-action folio-action-primary',
+            type: 'button',
+            disabled: saving || !draftValid,
+            onClick: mode === 'new' ? submitNew : submitEdit,
+          }, saving ? t('actions.saving') : t('actions.save')),
+        ];
+      }
+
+      function renderDetailHead() {
+        let kicker = '';
+        if (mode === 'new') kicker = t('editor.newTitle');
+        else if (mode === 'edit') kicker = t('editor.editTitle');
+        else if (detail) kicker = detailKicker(detail.item);
+        else if (detailLoading) kicker = t('detail.loading');
+        return h('div', { className: 'folio-detailhead' },
+          h('div', { className: 'folio-detailheadleft' },
+            h('button', {
+              className: 'folio-action folio-back',
+              type: 'button',
+              disabled: saving,
+              onClick: goBack,
+              'aria-label': t('actions.back'),
+            }, IconBack(), h('span', null, t('actions.back'))),
+            h('span', { className: 'folio-kicker' }, kicker)),
+          h('div', { className: 'folio-detailactions' },
+            mode === 'new' || mode === 'edit' ? renderEditorActions() : renderReadActions()));
+      }
+
+      function renderRead() {
+        if (!detail) return null;
+        const item = detail.item;
+        const remaining = detail.bodyLength - item.body.length;
+        return h('div', { className: 'folio-detailscroll', ref: detailScrollRef },
+          h('div', { className: 'folio-detailinner' },
+            h('h3', { className: 'folio-detailtitle', dir: 'auto' }, item.title),
+            h('div', { className: 'folio-detailmeta' },
+              joinMeta([
+                kindLabel(item.kind, t),
+                scopeDetailLabel(item.scope, cwd, t),
+                fmtFull(item.updated),
+              ]),
+              weightMeter(item.priority)),
+            detail.assessment ? h('p',{className:'folio-hint folio-detailhint'}, t('quality.line',{fresh:t('quality.'+detail.assessment.freshness),score:detail.assessment.structureScore}),detail.assessment.lastCheck?' · '+t('quality.checked',{date:detail.assessment.lastCheck.evidenceDate}):''):null,
+            item.scope === ':unassigned'
+              ? h('p', { className: 'folio-hint folio-detailhint' }, t('detail.assignHint'))
+              : null,
+            h('div', { className: 'folio-bodytext', dir: 'auto' }, item.body),
+            remaining > 0
+              ? h('div', null,
+                h('button', {
+                  className: 'folio-linkbtn',
+                  type: 'button',
+                  disabled: bodyLoading,
+                  onClick: loadMoreBody,
+                }, bodyLoading ? t('list.loadingMore') : t('detail.loadRemain', { n: remaining })),
+                h('p', { className: 'folio-hint' }, t('detail.longBodyHint')))
+              : null,
+            h('div', { className: 'folio-detailfoot' },
+              h('span', null, t('detail.rev', { rev: item.rev })),
+              h('span', { title: item.id }, t('detail.id', { id: shortId(item.id) })),
+              h('span', { title: item.source || '' }, t('detail.source', { source: sourceLabel(item.source, t) })),
+              h('span', null, t('detail.priority', { priority: toCount(item.priority) })))));
+      }
+
+      function renderEditor() {
+        if (!draft) return null;
+        const isNew = mode === 'new';
+        const bodyMax = Math.max(8192, draft.body.length);
+        const kindOptions = WRITABLE_KINDS.slice();
+        if (kindOptions.indexOf(draft.kind) < 0) kindOptions.unshift(draft.kind);
+        return h('div', { className: 'folio-detailscroll', ref: detailScrollRef },
+          h('div', { className: 'folio-detailinner folio-editor' },
+            h('div', { className: 'folio-field' },
+              h('div', { className: 'folio-fieldlabel' },
+                h('span', null, t('editor.title')),
+                h('span', { className: 'folio-countline' }, t('editor.count', { n: draft.title.length, max: 220 }))),
+              h('input', {
+                type: 'text',
+                value: draft.title,
+                maxLength: 220,
+                autoFocus: true,
+                dir: 'auto',
+                placeholder: t('editor.titlePlaceholder'),
+                'aria-label': t('editor.title'),
+                onChange: (event) => setDraft({ ...draft, title: event.target.value }),
+              })),
+            h('div', { className: 'folio-fieldrow' },
+              h('div', { className: 'folio-field' },
+                h('div', { className: 'folio-fieldlabel' }, h('span', null, t('editor.kind'))),
+                h('select', {
+                  value: draft.kind,
+                  'aria-label': t('editor.kind'),
+                  onChange: (event) => setDraft({ ...draft, kind: event.target.value }),
+                }, kindOptions.map((key) => h('option', { key, value: key }, kindLabel(key, t))))),
+              h('div', { className: 'folio-field' },
+                h('div', { className: 'folio-fieldlabel' }, h('span', null, t('editor.scope'))),
+                isNew
+                  ? h('div', { className: 'folio-seg' },
+                    [['project', t('scope.project')], ['global', t('scope.global')]].map(([key, label]) => h('button', {
+                      key,
+                      type: 'button',
+                      className: draft.scope === key ? 'is-active' : '',
+                      'aria-pressed': draft.scope === key,
+                      onClick: () => setDraft({ ...draft, scope: key }),
+                    }, label)))
+                  : h('div', { className: 'folio-static' }, detail ? scopeDetailLabel(detail.item.scope, cwd, t) : ''))),
+            h('div', { className: 'folio-field' },
+              h('div', { className: 'folio-fieldlabel' },
+                h('span', null, t('editor.body')),
+                h('span', { className: 'folio-countline' }, t('editor.count', { n: draft.body.length, max: bodyMax }))),
+              h('textarea', {
+                value: draft.body,
+                maxLength: bodyMax,
+                rows: 12,
+                dir: 'auto',
+                placeholder: t('editor.bodyPlaceholder'),
+                'aria-label': t('editor.body'),
+                onChange: (event) => setDraft({ ...draft, body: event.target.value }),
+              })),
+            h('p', { className: 'folio-hint' }, t('editor.hint'))));
+      }
+
+      function renderDetailEmpty() {
+        return h('div', { className: 'folio-detailempty' },
+          h('div', { className: 'folio-glyph' }, IconFolio(40)),
+          h('h3', null, t('detail.emptyTitle')),
+          h('p', null, t('detail.emptyHint')));
+      }
+
+      function renderDetailPane() {
+        return h('div', { className: 'folio-detailpane', role: 'region', 'aria-label': t('aria.detail') },
+          renderDetailHead(),
+          renderConfirm(),
+          renderAsk(),
+          detailLoading
+            ? h('div', { className: 'folio-detailscroll' },
+              h('div', { className: 'folio-detailinner' },
+                h('div', { className: 'folio-skelbar', style: { width: '46%', height: '16px' } }),
+                h('div', { className: 'folio-skelbar', style: { width: '92%' } }),
+                h('div', { className: 'folio-skelbar', style: { width: '88%' } }),
+                h('div', { className: 'folio-skelbar', style: { width: '90%' } }),
+                h('div', { className: 'folio-skelbar', style: { width: '54%' } })))
+            : mode === 'new' || mode === 'edit'
+              ? renderEditor()
+              : detail
+                ? renderRead()
+                : renderDetailEmpty());
+      }
+
+      function renderToast() {
+        if (!notice) return null;
+        return h('div', { className: 'folio-toast', role: 'status', 'aria-live': 'polite' },
+          h('span', null, notice.text),
+          notice.action
+            ? h('button', {
+              className: 'folio-toastaction',
+              type: 'button',
+              onClick: () => {
+                const run = notice.action.run;
+                setNotice(null);
+                run();
+              },
+            }, notice.action.label)
+            : null);
+      }
+
+      return h('div', {
+        className: rootClass,
+        ref: rootRef,
+        'data-folio': '',
+        'data-conversation-composer-overlay': '',
+      },
+        h('style', { 'data-folio-style': '' }, CSS),
+        renderHead(),
+        renderTabbar(),
+        renderDream(),
+        renderBanner(),
+        renderReport(),
+        h('div', { className: 'folio-body' },
+          renderListPane(),
+          renderDetailPane()),
+        renderToast());
+    }
+
+    const inject = ['slots', 'locale', 'connection'];
+
+    function apply(ctx) {
+      ctx.effect(() => ctx.locale.register(NS, { zh, en }), 'dsh-folio: dictionaries');
+      const t = ctx.locale.bind(NS);
+      rpcConnection = ctx.get('connection');
+      ctx.effect(() => ctx.slots.inject('conversation.view', () => ctx.slots.register({
+        name: 'conversation.view',
+        id: 'folio',
+        order: 20,
+        locale: NS,
+        label: () => t('view.tab'),
+      }, FolioView)), 'dsh-folio: conversation view');
+    }
+
+    const api = { inject, apply };
+
+    if (globalThis.__FOLIO_TEST__) {
+      api.__test = {
+        request,
+        pageArgs,
+        appendRows,
+        mergeRows,
+        scopeLabel,
+        dictionaries: { zh, en },
+      };
+    }
+
+    return api;
+  },
+});

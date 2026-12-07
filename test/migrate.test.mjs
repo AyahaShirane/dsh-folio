@@ -1,0 +1,57 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, rmSync, linkSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
+import { migrate } from '../migration/migrate.js';
+
+test('read-only migration is conservative, auditable and idempotent', () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'folio-migration-'));
+  try {
+    const source = path.join(dir,'source.db'), dest = path.join(dir,'dest.db');
+    const src = new DatabaseSync(source);
+    src.exec(`CREATE TABLE memories(id TEXT PRIMARY KEY,type TEXT,title TEXT,content TEXT,forgotten INTEGER,archived INTEGER,workspace_scope TEXT,agent_scope TEXT,evidence TEXT,updated_at TEXT,importance INTEGER,doc_path TEXT,sensitivity TEXT);
+      CREATE TABLE profile_facts(id TEXT,agent_key TEXT,content TEXT,status TEXT,source_memory_ids TEXT,updated_at TEXT);
+      CREATE TABLE user_settings(key TEXT,value TEXT);
+      CREATE TABLE memory_provenance(memory_id TEXT,session_id TEXT,seq_start INTEGER,seq_end INTEGER);
+      CREATE TABLE kb_chunks(text TEXT);
+      CREATE TABLE scope_state(dimension TEXT,scope_value TEXT,state TEXT);`);
+    const insert = src.prepare('INSERT INTO memories VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)');
+    const add = (id, opts={}) => insert.run(id,opts.type??'project',id,opts.body??'safe',opts.forgotten??0,opts.archived??0,opts.scope??null,opts.agent??null,'["evidence-1"]','2026-01-01',3,opts.doc??null,opts.sensitivity??null);
+    add('missing'); add('explicit',{scope:'*'}); add('alias',{scope:'short'}); add('agent',{scope:'*',agent:'bot'});
+    add('hidden',{forgotten:1,archived:1}); add('archive',{archived:1}); add('document',{type:'document'});
+    add('secret',{body:'-----BEGIN PRIVATE KEY-----'}); add('sensitive',{sensitivity:'personal'});
+    src.prepare('INSERT INTO profile_facts VALUES(?,?,?,?,?,?)').run('fact','','profile text','active','["explicit"]','2026-01-01');
+    src.prepare('INSERT INTO profile_facts VALUES(?,?,?,?,?,?)').run('botfact','bot','private agent','active','[]','2026-01-01');
+    src.prepare('INSERT INTO user_settings VALUES(?,?)').run('rules',JSON.stringify(['rule one','rule two']));
+    src.prepare('INSERT INTO user_settings VALUES(?,?)').run('vector',JSON.stringify({apiKey:'secret'}));
+    src.prepare('INSERT INTO memory_provenance VALUES(?,?,?,?)').run('explicit','session',1,2);
+    src.exec("INSERT INTO kb_chunks VALUES ('not a memory'); INSERT INTO scope_state VALUES ('workspace','short','paused')"); src.close();
+    const options = {source,dest,aliases:{short:'/project'}};
+    const preview = migrate({...options,dryRun:true});
+    assert.equal(preview.source,13); assert.equal(preview.eligible,10);
+    assert.deepEqual(preview.excluded,{document:1,sensitive:2});
+    assert.throws(() => migrate({...options,aliases:{short:'not-absolute'}}));
+    const same = path.join(dir,'hardlink'); linkSync(source,same);
+    assert.throws(() => migrate({...options,dest:same}),/must differ/);
+    const first = migrate(options); assert.equal(first.inserted,10); assert.equal(first.conflicts,0);
+    const db = new DatabaseSync(dest);
+    const get = id => db.prepare('SELECT * FROM notes WHERE id=?').get(id);
+    assert.equal(get('missing').scope,':unassigned'); assert.equal(get('missing').state,'review');
+    assert.equal(get('explicit').scope,'*'); assert.equal(get('alias').scope,'/project'); assert.equal(get('alias').state,'hidden');
+    assert.match(get('agent').scope,/^:agent-/); assert.match(get('botfact').scope,/^:agent-/);
+    assert.equal(get('hidden').state,'hidden'); assert.equal(get('archive').state,'archived');
+    assert.equal(get('fact').scope,'*'); assert.equal(get('mneme:rules:0').body,'rule one');
+    const meta = JSON.parse(db.prepare("SELECT metadata FROM migration_receipts WHERE note_id='explicit'").get().metadata);
+    assert.equal(meta.original.evidence,'["evidence-1"]'); assert.equal(meta.evidence[0].session_id,'session');
+    db.prepare("UPDATE notes SET body='edited' WHERE id='explicit'").run(); db.close();
+    const second = migrate(options); assert.equal(second.unchanged,10); assert.equal(second.inserted,0);
+    const check = new DatabaseSync(dest,{readOnly:true}); assert.equal(check.prepare("SELECT body FROM notes WHERE id='explicit'").get().body,'edited'); check.close();
+    const changed = new DatabaseSync(source); changed.prepare("UPDATE memories SET forgotten=1 WHERE id='explicit'").run();
+    changed.prepare('INSERT INTO memories VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)').run('new','project','new','safe',0,0,null,null,null,'2026-01-01',3,null,null); changed.close();
+    const conflict = migrate(options); assert.equal(conflict.conflicts,2); /* original + dependent profile */ assert.equal(conflict.rolledBack,true); assert.equal(conflict.inserted,0);
+    const rollbackCheck = new DatabaseSync(dest,{readOnly:true}); assert.equal(rollbackCheck.prepare("SELECT count(*) n FROM notes WHERE id='new'").get().n,0); rollbackCheck.close();
+    const sourceCheck = new DatabaseSync(source,{readOnly:true}); assert.equal(sourceCheck.prepare('SELECT count(*) n FROM memories').get().n,10); sourceCheck.close();
+  } finally { rmSync(dir,{recursive:true,force:true}); }
+});

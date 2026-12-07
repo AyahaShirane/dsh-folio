@@ -1,0 +1,4 @@
+- insert:
+    - id: dsh-folio
+      name: '@local/dsh-folio'
+      config: {}

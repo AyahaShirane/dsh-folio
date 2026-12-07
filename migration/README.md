@@ -1,0 +1,16 @@
+# mneme memory migration
+
+Use a consistent read-only SQLite snapshot, taken by the operator with SQLite's backup facility. Do not pass the live database as the destination. The source is opened read-only in a read transaction. Migration does not make a backup or switch the profile.
+
+```sh
+node migration/cli.js --source /absolute/path/snapshot.db --dry-run
+node migration/cli.js --source /absolute/path/snapshot.db --dest /absolute/path/folio.db --aliases /absolute/path/aliases.json
+```
+
+Aliases are a JSON object mapping exact legacy workspace labels to normalized absolute workspace paths, e.g. `{"old-project":"/work/project"}`. No inference from names or prose is performed. The dry run never opens or inspects the destination. JSON output contains counts only, not memory content. The report reconciles `source = eligible + sum(excluded)`; on a successful write, `eligible = inserted + unchanged`. Exit status 2 and `rolledBack: true` mean conflicts: no notes from that run are committed. Other errors return 1.
+
+Only `memories`, `profile_facts`, and the `profile` / `rules` keys of `user_settings` are read as content. Documents, knowledge-base tables, configuration, tagged-sensitive records and rows flagged by the bundled scanner are excluded; the scanner is heuristic and is not proof that other secrets are absent. Evidence and original textual metadata (excluding derived embeddings) are recorded in `migration_receipts`; these receipts contain private data and must never be committed. Related provenance, mint, pin, and scope-change rows are retained there. Rules have stable positional source identifiers and preserve original text; profile and rule settings are not migrated as configuration.
+
+Explicit `*`/`global` scope maps to global; normalized absolute scopes are retained; alias values must be normalized absolute paths. Every other workspace scope, including unscoped records, is `:unassigned`, and active records there are marked `review`. Named agent scopes are isolated under a hashed `:agent-…` scope and active records become `review`; they must not be exposed by global tools. Profile observations inherit the scope of their supporting memory IDs, not the scope of the old persona card. Absent or mixed scope becomes unassigned; evidence hidden, sensitive or agent-private suppresses the observation. The user-authored rules/profile keys remain global context records. Forgotten takes precedence over archived, and archived over review. A legacy paused scope gate conservatively maps matching memories to hidden even if the old configuration had enforcement disabled; receipt metadata records the gate so it can be reviewed manually.
+
+Receipts track source identity and content. Repeating the same snapshot never overwrites target edits. Changed, missing, newly excluded, or colliding source records cause a conflict and roll back all newly inserted records in that run; resolve manually or start again from a fresh destination. In particular, if a previously imported source record has since been hidden, the existing destination may still be active: **do not cut over or expose it** until the conflict has been resolved. Use a final fresh snapshot and rerun before switching. Different snapshots must describe the same source dataset; the tool does not merge distinct mneme installations.
