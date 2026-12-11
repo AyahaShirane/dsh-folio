@@ -114,7 +114,7 @@ window.__ModuleLoader__.load({
       'dream.report': '检查 {reviewed} · 去重 {duplicates} · 冲突 {conflicts} · 自动确认 {profiles}',
       'settings.title': "记忆设置",
       'settings.back': "返回记忆",
-      'settings.intro': "语义服务和当前项目的后台复盘独立保存。",
+      'settings.intro': "语义服务、项目复盘和全局复盘分别设置。",
       'settings.on': "已启用",
       'settings.off': "已关闭",
       'settings.unknown': "状态未知",
@@ -141,16 +141,27 @@ window.__ModuleLoader__.load({
       'dream.run.started': "已启动",
       'dream.run.cancelled': "已取消",
       'dream.localTitle': '本地规则整理',
-      'dream.localDesc': '在当前项目上做去重、冲突检查与自动确认；立即执行，不调用模型。',
+      'dream.localDesc': '在当前项目上下文中去重、检查冲突并自动确认符合条件的条目；立即执行，不调用模型。',
       'dream.localAction': '立即整理',
       'dream.reflectTitle': '当前会话复盘',
       'dream.reflectDesc': '让当前会话的主模型现在复盘本项目记忆，结果在聊天中查看。',
+      'dream.reflectGlobalDesc': '在当前聊天中请主模型复盘全局规则。此操作不是后台复盘，模型仍可看到当前对话上下文。',
       'dream.reflectAction': '开始复盘',
+      'dream.reflectGlobalAction': '开始全局复盘',
+      'dream.tidyGlobalAction': '整理全局规则',
+      'dream.scopeStatus': '{scope}：{status}',
+      'dream.hiddenEdits': '未保存的时段或模型修改已保留；勾选启用可继续编辑。',
       'dream.reflectQueued': '已排队：请转到聊天查看复盘结果。',
       'dream.bgTitle': '后台复盘',
+      'dream.scope': '复盘范围',
       'dream.bgDesc': '仅对当前项目生效。启用后，符合条件的记忆摘录会在设定时段发送给所选模型，可能产生费用。只生成候选建议，不会自动改写记忆。',
+      'dream.bgGlobalDesc': '全局后台复盘默认关闭。启用后，所选服务商只会收到明确标为全局的规则、约束、偏好和模式记忆摘录，不会收到项目记忆、私有记忆或会话历史。复盘仅生成附有证据引用的建议，不会自动改写记忆，可能产生费用。',
+      'dream.localGlobalDesc': '仅归档全局规则、约束、偏好和模式中符合条件的完全重复条目；立即执行，不调用模型。',
+      'dream.reportGlobal': '检查 {reviewed} · 去重 {duplicates}',
       'dream.enabled': '启用后台复盘',
+      'dream.enabledGlobal': '启用全局后台复盘',
       'dream.offHint': '默认关闭；启用后按当前项目的时区与时间窗口运行。',
+      'dream.offGlobalHint': '启用后使用单独设置的全局时区与时间窗口。',
       'dream.provider': '服务商',
       'dream.model': '模型',
       'dream.zone': '时区',
@@ -174,6 +185,9 @@ window.__ModuleLoader__.load({
       'dream.consentEnable': '确认启用后台复盘？',
       'dream.consentUpdate': '确认更新后台目标？',
       'dream.consentBody': '启用后，本项目记忆摘录会发送给 {provider}/{model}，可能产生费用；只产生候选建议，可由主模型在对话中核验，不会自动改写记忆。',
+      'dream.consentGlobalBody': '仅明确标为全局的规则、约束、偏好和模式记忆摘录会发送给 {provider}/{model}，可能产生费用。不发送项目记忆、私有记忆或会话历史；仅生成附有证据引用的建议，不自动改写记忆。',
+      'dream.draftKept': '另一范围的草稿已保留。',
+      'dream.evidence': '证据：{refs}',
       'dream.confirmEnable': '确认启用',
       'dream.confirmUpdate': '确认更新',
       'dream.unsaved': '有未保存的修改',
@@ -305,7 +319,7 @@ window.__ModuleLoader__.load({
       'dream.report': 'Checked {reviewed} · deduped {duplicates} · conflicts {conflicts} · promoted {profiles}',
       'settings.title': "Memory settings",
       'settings.back': "Back to memories",
-      'settings.intro': "Manage the semantic service and background reflection for the current project. Save each section separately.",
+      'settings.intro': "Manage the semantic service, project reflection, and global reflection separately.",
       'settings.on': "On",
       'settings.off': "Off",
       'settings.unknown': "Status unknown",
@@ -332,16 +346,27 @@ window.__ModuleLoader__.load({
       'dream.run.started': "Started",
       'dream.run.cancelled': "Cancelled",
       'dream.localTitle': 'Local tidy-up',
-      'dream.localDesc': 'Deduplicate, flag conflicts, and auto-confirm within this project; runs immediately without a model.',
+      'dream.localDesc': 'Check for duplicates and conflicts and auto-confirm eligible notes in this project context. Runs immediately without a model.',
       'dream.localAction': 'Tidy now',
       'dream.reflectTitle': 'Current-session reflection',
       'dream.reflectDesc': 'Ask this conversation\'s main model to reflect on this project now; read the result in the chat.',
+      'dream.reflectGlobalDesc': 'Ask the main model in this chat to review global rules. This is not a background run: the chat model can still see the current conversation context.',
       'dream.reflectAction': 'Start reflection',
+      'dream.reflectGlobalAction': 'Start global reflection',
+      'dream.tidyGlobalAction': 'Tidy global rules',
+      'dream.scopeStatus': '{scope}: {status}',
+      'dream.hiddenEdits': 'Unsaved model or schedule changes are kept. Check Enable to continue editing.',
       'dream.reflectQueued': 'Queued: switch to the chat to read the reflection.',
       'dream.bgTitle': 'Background reflection',
+      'dream.scope': 'Reflection scope',
       'dream.bgDesc': 'Applies only to the current project. When enabled, eligible memory excerpts are sent to the selected model during the time window and may incur charges. Reflection produces suggestions only; it never edits memories automatically.',
+      'dream.bgGlobalDesc': 'Global background reflection is off by default. If enabled, the selected provider receives only excerpts from rules, constraints, preferences, and patterns explicitly marked as global. Project memory, private memory, and session history are not sent. Runs may incur charges and produce only evidence-linked suggestions, never automatic edits.',
+      'dream.localGlobalDesc': 'Archive eligible exact duplicates of global rules, constraints, preferences, and patterns. Runs immediately without a model.',
+      'dream.reportGlobal': 'Checked {reviewed} · deduped {duplicates}',
       'dream.enabled': 'Enable background reflection',
+      'dream.enabledGlobal': 'Enable global background reflection',
       'dream.offHint': 'Off by default; when enabled it runs with this project\'s time zone and window.',
+      'dream.offGlobalHint': 'If enabled, global reflection uses its own time zone and window.',
       'dream.provider': 'Provider',
       'dream.model': 'Model',
       'dream.zone': 'Time zone',
@@ -365,6 +390,9 @@ window.__ModuleLoader__.load({
       'dream.consentEnable': 'Enable background reflection?',
       'dream.consentUpdate': 'Update the background target?',
       'dream.consentBody': 'Once enabled, excerpts from this project are sent to {provider}/{model} and may incur cost. It only produces candidate suggestions, which the main model can verify in the chat; memory is never rewritten automatically.',
+      'dream.consentGlobalBody': 'Only excerpts from rules, constraints, preferences, and patterns explicitly marked as global are sent to {provider}/{model}. This may incur charges. Project memory, private memory, and session history are not sent. Runs produce only evidence-linked suggestions, never automatic edits.',
+      'dream.draftKept': 'Unsaved changes in the other scope are kept.',
+      'dream.evidence': 'Evidence: {refs}',
       'dream.confirmEnable': 'Enable',
       'dream.confirmUpdate': 'Update',
       'dream.unsaved': 'Unsaved changes',
@@ -564,6 +592,9 @@ window.__ModuleLoader__.load({
 .folio-dreamgrid, .folio-settinggroup { display: grid; gap: 12px; min-width: 0; }
 .folio-dreamgrid .folio-field { min-width: 0; margin: 0; }
 .folio-dreamgrid .folio-field input, .folio-dreamgrid .folio-field select { min-height: 40px; }
+.folio-dreamscope.folio-field { flex-direction: row; align-items: center; gap: 8px; margin: 0; }
+.folio-dreamscope.folio-field select { width: auto; min-height: 36px; }
+.folio-dreamscope.folio-field select:focus-visible { outline: 2px solid var(--f-accent); outline-offset: 2px; }
 .folio-settings .folio-btn, .folio-settingsentry { min-height: 36px; }
 .folio-dreamcheck { display: flex; align-items: center; gap: 8px; min-height: 36px; }
 .folio-dreamcheck input { accent-color: var(--f-accent); height: 18px; width: 18px; margin: 0; }
@@ -576,6 +607,7 @@ window.__ModuleLoader__.load({
 .folio-suggest li { padding-left: 8px; border-left: 2px solid var(--f-border-strong); }
 .folio-suggest b { display: block; font-size: 12px; font-weight: 600; line-height: 1.5; }
 .folio-suggest span { font-size: 11px; line-height: 1.55; color: var(--f-text-3); }
+.folio-suggestrefs { display: block; }
 
 .folio-body { flex: 1; min-height: 0; display: flex; }
 
@@ -865,7 +897,8 @@ window.__ModuleLoader__.load({
   .folio-headactions { flex: 0 1 auto; flex-wrap: wrap; }
   .folio-settingsinner { padding-inline: 16px; }
   .folio-settings .folio-btn, .folio-settingsentry, .folio-dreamcheck { min-height: 44px; }
-  .folio-dreamgrid .folio-field input, .folio-dreamgrid .folio-field select { min-height: 44px; font-size: 16px; }
+  .folio-dreamgrid .folio-field input, .folio-dreamgrid .folio-field select,
+  .folio-dreamscope.folio-field select { min-height: 44px; font-size: 16px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .folio * { transition: none !important; animation: none !important; }
@@ -875,6 +908,28 @@ window.__ModuleLoader__.load({
     const KIND_ORDER = ['fact', 'decision', 'preference', 'constraint', 'pitfall', 'profile', 'rule'];
     const WRITABLE_KINDS = ['fact', 'decision', 'preference', 'constraint', 'pitfall'];
     const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+    const DREAM_FIELDS = ['provider', 'model', 'zone', 'start', 'end'];
+
+    function dreamHasEdits({ draft, info } = {}) {
+      return !!(draft && info?.settings && (draft.enabled !== info.settings.enabled
+        || DREAM_FIELDS.some((field) => draft[field] !== info.settings[field])));
+    }
+
+    function checkDreamInfo(data, scope, cwd) {
+      if (data?.scope !== scope || typeof data.cwd !== 'string' || !data.cwd
+        || typeof data.settings?.enabled !== 'boolean') throw new Error();
+      if (cwd && cwd !== data.cwd) throw new Error('项目已切换，请刷新设置');
+    }
+
+    /* A request may finish in an inactive scope; it must only update its own entry. */
+    function claimDreamRequest(requests, key, action) {
+      const id = key + ':' + action;
+      if (requests.has(id)) return null;
+      const token = Symbol();
+      requests.set(id, token);
+      const current = () => requests.get(id) === token;
+      return { current, finish: () => { if (current()) requests.delete(id); } };
+    }
 
     /** Connection service captured in apply(); components read it lazily. */
     let rpcConnection = null;
@@ -1153,8 +1208,6 @@ window.__ModuleLoader__.load({
       const [confirm, setConfirm] = useState(null);
       const [askDiscard, setAskDiscard] = useState(null);
       const [notice, setNotice] = useState(null);
-      const [dreaming, setDreaming] = useState(false);
-      const [dreamReport, setDreamReport] = useState(null);
       const [reviewCount, setReviewCount] = useState(0);
       const [saving, setSaving] = useState(false);
       const [busy, setBusy] = useState('');
@@ -1166,18 +1219,24 @@ window.__ModuleLoader__.load({
       const [semanticLoading, setSemanticLoading] = useState(false);
       const [semanticSaving, setSemanticSaving] = useState(false);
       const [semanticSaved, setSemanticSaved] = useState(false);
-      const [dreamSaved, setDreamSaved] = useState(false);
-      const [tidyError, setTidyError] = useState('');
-      const [reflectError, setReflectError] = useState('');
-      const [dreamInfo, setDreamInfo] = useState(null);
-      const [dreamDraft, setDreamDraft] = useState(null);
-      const [dreamLoading, setDreamLoading] = useState(false);
-      const [dreamSaving, setDreamSaving] = useState(false);
-      const [dreamError, setDreamError] = useState('');
-      const [dreamErrorRetry, setDreamErrorRetry] = useState('');
-      const [dreamConfirm, setDreamConfirm] = useState('');
-      const [reflecting, setReflecting] = useState(false);
-      const [reflected, setReflected] = useState(false);
+      const [dreamSelection, setDreamSelection] = useState('project');
+      const [dreamEntries, setDreamEntries] = useState({});
+      const dreamKey = JSON.stringify([sessionId, cwd, dreamSelection]);
+      const globalDream = dreamSelection === 'global';
+      const otherDreamKey = JSON.stringify([sessionId, cwd, globalDream ? 'project' : 'global']);
+      const {
+        info: dreamInfo, draft: dreamDraft, loading: dreamLoading, saving: dreamSaving,
+        error: dreamError, retry: dreamErrorRetry, confirm: dreamConfirm, saved: dreamSaved,
+        dreaming, dreamReport, tidyError, reflecting, reflected, reflectError,
+      } = dreamEntries[dreamKey] || {};
+      const updateDream = useCallback((key, patch) => {
+        setDreamEntries((entries) => {
+          const previous = entries[key] || {};
+          const next = typeof patch === 'function' ? patch(previous) : patch;
+          return { ...entries, [key]: { ...previous, ...next } };
+        });
+      }, []);
+      const patchDream = (patch) => updateDream(dreamKey, patch);
 
       const seq = useRef(0);
       const detailSeq = useRef(0);
@@ -1186,17 +1245,16 @@ window.__ModuleLoader__.load({
       const searchRef = useRef(null);
       const detailScrollRef = useRef(null);
       const rootRef = useRef(null);
-      const dreamSeq = useRef(0);
+      const dreamRequests = useRef(new Map());
+      const activeDreamKey = useRef(dreamKey);
+      activeDreamKey.current = dreamKey;
       const semanticSeq = useRef(0);
-      const tidySeq = useRef(0);
-      const reflectSeq = useRef(0);
       const settingsEntry = useRef(null);
       const settingsHeading = useRef(null);
       const dreamConsent = useRef(null);
       const dreamSave = useRef(null);
       const restoreFocus = useRef(false);
       const semanticScope = useRef(null);
-      const dreamScope = useRef(null);
 
       const searchable = tab === 'memories' || tab === 'archived';
       const effectiveQuery = searchable ? query : '';
@@ -1218,16 +1276,13 @@ window.__ModuleLoader__.load({
           .map((route) => route.model)
           .filter((model, index, list) => list.indexOf(model) === index)
         : [];
-      const dreamFields = ['enabled', 'provider', 'model', 'zone', 'start', 'end'];
+      const dreamTargetChanged = dreamDraft && dreamSettings && DREAM_FIELDS.some((key) => {
+        const next = key === 'zone' ? dreamDraft.zone.trim() : dreamDraft[key];
+        return next !== dreamSettings[key];
+      });
       const dreamDirty = !!(dreamDraft && dreamSettings && (dreamDraft.enabled !== dreamSettings.enabled
-        || (dreamDraft.enabled && dreamFields.some((key) => {
-          const next = key === 'zone' ? dreamDraft.zone.trim() : dreamDraft[key];
-          return next !== dreamSettings[key];
-        }))));
-      const dreamConsentKind = dreamDraft && dreamDraft.enabled
-        && (!dreamSettings || !dreamSettings.enabled || ['provider', 'model', 'zone', 'start', 'end'].some((key) => dreamDraft[key] !== dreamSettings[key]))
-        ? (dreamSettings && dreamSettings.enabled ? 'update' : 'enable')
-        : '';
+        || (dreamDraft.enabled && dreamTargetChanged)));
+      const dreamConsentKind = dreamDirty && dreamDraft.enabled ? (dreamSettings.enabled ? 'update' : 'enable') : '';
 
       /* `t` is read through the render closure; keeping it out of these deps
          prevents a new bound `t` from re-triggering the fetch effect. */
@@ -1268,29 +1323,24 @@ window.__ModuleLoader__.load({
         }
       }, [op]);
 
-      const loadDream = useCallback(async () => {
-        const token = ++dreamSeq.current;
-        setDreamLoading(true);
-        setDreamSaved(false);
-        setDreamConfirm('');
-        setDreamError('');
-        setDreamErrorRetry('');
+      const loadDream = useCallback(async (discard = false) => {
+        const job = claimDreamRequest(dreamRequests.current, dreamKey, 'settings');
+        if (!job) return;
+        updateDream(dreamKey, { loading: true, saved: false, confirm: '', error: '', retry: '' });
         try {
-          const data = await op({ action: 'dreamSettings' });
-          if (token !== dreamSeq.current) return;
-          if (typeof data?.cwd !== 'string' || !data.settings) throw new Error();
-          setDreamInfo(data);
-          setDreamDraft(draftFromDream(data.settings));
+          const data = await op({ action: 'dreamSettings', scope: dreamSelection });
+          if (!job.current()) return;
+          checkDreamInfo(data, dreamSelection, cwd);
+          updateDream(dreamKey, (entry) => !discard && dreamHasEdits(entry) ? {} : { info: data, draft: draftFromDream(data.settings) });
         } catch (caught) {
-          if (token !== dreamSeq.current) return;
-          setDreamInfo(null);
-          setDreamDraft(null);
-          setDreamError(settingsErrorKey(caught, 'settings.loadError'));
-          setDreamErrorRetry('load');
+          if (!job.current()) return;
+          // Even an explicit reload only replaces the draft after a successful read.
+          updateDream(dreamKey, { error: settingsErrorKey(caught, 'settings.loadError'), retry: 'load' });
         } finally {
-          if (token === dreamSeq.current) setDreamLoading(false);
+          if (job.current()) updateDream(dreamKey, { loading: false });
+          job.finish();
         }
-      }, [op]);
+      }, [op, dreamSelection, dreamKey, cwd, updateDream]);
 
       const load = useCallback(async (reset) => {
         const token = ++seq.current;
@@ -1351,10 +1401,8 @@ window.__ModuleLoader__.load({
         return () => window.clearTimeout(timer);
       }, [q]);
 
-      /* A different Session is a different memory scope: drop every panel-local
-         selection and draft so nothing from the previous Session can be saved
-         against the new one. Tab, scope, kind, and search text are preferences
-         and survive the switch. */
+      /* Drop record selections and edit forms on Session change. Reflection
+         forms stay isolated under their Session, cwd, and scope key. */
       useEffect(() => {
         seq.current += 1;
         detailSeq.current += 1;
@@ -1370,9 +1418,6 @@ window.__ModuleLoader__.load({
         setError(null);
         setErrorAction(null);
         setNotice(null);
-        setDreamReport(null);
-        setDreamInfo(null);
-        setDreamDraft(null);
         semanticSeq.current += 1;
         setSemanticSettings(null);
         setSemanticDraft(null);
@@ -1380,40 +1425,10 @@ window.__ModuleLoader__.load({
         setSemanticLoading(false);
         setSemanticSaving(false);
         setSemanticSaved(false);
-        setDreamLoading(false);
-        setDreamSaving(false);
-        setDreamError('');
-        setDreamErrorRetry('');
-        setDreamConfirm('');
-        setReflecting(false);
-        setReflected(false);
         setBodyLoading(false);
         setSaving(false);
         setBusy('');
       }, [sessionId]);
-
-      /* Dream settings are project-scoped: a response fetched for the previous
-         Session or cwd must never repaint the current one. Bumping the token
-         invalidates every in-flight settings/reflection request. */
-      useEffect(() => {
-        dreamSeq.current += 1;
-        tidySeq.current += 1;
-        reflectSeq.current += 1;
-        setTidyError('');
-        setDreaming(false);
-        setReflectError('');
-        setDreamSaved(false);
-        setDreamInfo(null);
-        setDreamDraft(null);
-        setDreamReport(null);
-        setDreamError('');
-        setDreamErrorRetry('');
-        setDreamConfirm('');
-        setDreamLoading(false);
-        setDreamSaving(false);
-        setReflecting(false);
-        setReflected(false);
-      }, [sessionId, cwd]);
 
       useEffect(() => {
         void load(true);
@@ -1431,10 +1446,10 @@ window.__ModuleLoader__.load({
 
       useEffect(() => {
         if (!settingsOpen) return;
-        const identity = JSON.stringify([sessionId, cwd]);
-        if (dreamScope.current !== identity || (!dreamDirty && !dreamSaving && !dreamLoading)) void loadDream();
-        dreamScope.current = identity;
-      }, [settingsOpen, loadDream, cwd]);
+        // Refresh on entry or scope change, not while this scope has a draft.
+        if (!dreamHasEdits(dreamEntries[dreamKey])) void loadDream();
+        else updateDream(dreamKey, { confirm: '' });
+      }, [settingsOpen, dreamKey, loadDream, updateDream]);
 
       useEffect(() => {
         if (settingsOpen) settingsHeading.current?.focus();
@@ -1446,7 +1461,7 @@ window.__ModuleLoader__.load({
 
       useEffect(() => {
         if (settingsOpen && dreamConfirm) dreamConsent.current?.focus();
-      }, [settingsOpen, dreamConfirm]);
+      }, [settingsOpen, dreamKey, dreamConfirm]);
 
       useEffect(() => {
         if (!notice) return undefined;
@@ -1478,10 +1493,8 @@ window.__ModuleLoader__.load({
       useEffect(() => () => {
         seq.current += 1;
         detailSeq.current += 1;
-        dreamSeq.current += 1;
+        dreamRequests.current.clear();
         semanticSeq.current += 1;
-        tidySeq.current += 1;
-        reflectSeq.current += 1;
       }, []);
 
       function fail(caught, action) {
@@ -1778,20 +1791,23 @@ window.__ModuleLoader__.load({
       }
 
       async function runDream() {
-        if (dreaming) return;
-        const token = ++tidySeq.current;
-        setDreaming(true);
-        setTidyError('');
+        if (globalDream && (!dreamInfo?.cwd || dreamLoading)) return;
+        const job = claimDreamRequest(dreamRequests.current, dreamKey, 'tidy');
+        if (!job) return;
+        patchDream({ dreaming: true, tidyError: '', dreamReport: null });
         try {
-          const report = await op({ action: 'dream' });
-          if (token !== tidySeq.current) return;
-          setDreamReport(report && typeof report === 'object' ? report : {});
-          void load(true);
-          void refreshReviewDot();
+          const report = await op({ action: 'dream', scope: dreamSelection });
+          if (!job.current()) return;
+          patchDream({ dreamReport: report && typeof report === 'object' ? report : {} });
+          if (activeDreamKey.current === dreamKey) {
+            void load(true);
+            void refreshReviewDot();
+          }
         } catch (caught) {
-          if (token === tidySeq.current) setTidyError(settingsErrorKey(caught, 'dream.localError'));
+          if (job.current()) patchDream({ tidyError: settingsErrorKey(caught, 'dream.localError') });
         } finally {
-          if (token === tidySeq.current) setDreaming(false);
+          if (job.current()) patchDream({ dreaming: false });
+          job.finish();
         }
       }
 
@@ -1854,51 +1870,54 @@ window.__ModuleLoader__.load({
         return '';
       }
 
+      function changeDreamScope(next) {
+        if (next === dreamSelection || !['project', 'global'].includes(next)) return;
+        patchDream({ confirm: '' });
+        setDreamSelection(next);
+      }
+
       function dreamSetField(key, value) {
-        setDreamDraft((previous) => {
-          if (!previous) return previous;
-          const next = { ...previous, [key]: value };
+        patchDream(({ draft: previous }) => {
+          if (!previous) return {};
+          const draft = { ...previous, [key]: value };
           if (key === 'provider') {
             const models = dreamRoutes
               .filter((route) => route.provider === value)
               .map((route) => route.model);
-            next.model = models.indexOf(previous.model) >= 0 ? previous.model : (models[0] || '');
+            draft.model = models.includes(previous.model) ? previous.model : (models[0] || '');
           }
-          return next;
+          return { draft, confirm: '', saved: false, error: '', retry: '' };
         });
-        setDreamConfirm('');
-        setDreamSaved(false);
-        setDreamError('');
-        setDreamErrorRetry('');
       }
 
       async function persistDream(settings) {
-        if (!dreamInfo || !dreamInfo.cwd) {
-          setDreamError('dream.noCwd');
-          setDreamErrorRetry('load');
+        if (!dreamInfo?.cwd) {
+          patchDream({ error: 'dream.noCwd', retry: 'load' });
           return;
         }
-        const token = ++dreamSeq.current;
-        setDreamSaving(true);
-        setDreamError('');
-        setDreamErrorRetry('');
+        const job = claimDreamRequest(dreamRequests.current, dreamKey, 'settings');
+        if (!job) return;
+        patchDream({ saving: true, error: '', retry: '' });
         try {
-          /* The Host rejects a form whose project changed after it was loaded. */
-          const data = await op({ action: 'setDreamSettings', expectedCwd: dreamInfo.cwd, settings });
-          if (token !== dreamSeq.current) return;
-          if (!data || typeof data !== 'object' || !data.settings) throw new Error(tRef.current('error.noValue'));
-          setDreamInfo(data);
-          setDreamDraft(draftFromDream(data.settings));
-          setDreamConfirm('');
-          setDreamSaved(true);
+          /* cwd is still the current project even for the global policy. */
+          const data = await op({ action: 'setDreamSettings', scope: dreamSelection, expectedCwd: dreamInfo.cwd, settings });
+          if (!job.current()) return;
+          checkDreamInfo(data, dreamSelection, dreamInfo.cwd);
+          const draft = draftFromDream(data.settings);
+          // Disabling does not submit or erase edits to the now-hidden schedule.
+          if (!settings.enabled) {
+            for (const key of DREAM_FIELDS) {
+              if (dreamDraft[key] !== dreamSettings[key]) draft[key] = dreamDraft[key];
+            }
+          }
+          patchDream({ info: data, draft, confirm: '', saved: true });
         } catch (caught) {
-          if (token !== dreamSeq.current) return;
+          if (!job.current()) return;
           const key = settingsErrorKey(caught, 'settings.saveError');
-          setDreamConfirm('');
-          setDreamError(key);
-          setDreamErrorRetry(key === 'settings.stale' ? 'reload' : '');
+          patchDream({ confirm: '', error: key, retry: key === 'settings.stale' ? 'reload' : '' });
         } finally {
-          if (token === dreamSeq.current) setDreamSaving(false);
+          if (job.current()) patchDream({ saving: false });
+          job.finish();
         }
       }
 
@@ -1906,36 +1925,30 @@ window.__ModuleLoader__.load({
         if (!dreamDirty || dreamSaving || dreamLoading) return;
         const problem = dreamProblem(dreamDraft);
         if (problem) {
-          setDreamError(problem);
-          setDreamErrorRetry('');
+          patchDream({ error: problem, retry: '' });
           return;
         }
-        setDreamError('');
-        setDreamErrorRetry('');
-        if (dreamConsentKind) {
-          setDreamConfirm(dreamConsentKind);
-          return;
-        }
-        // Disabling must not submit unfinished edits to now-hidden schedule fields.
+        patchDream({ error: '', retry: '', confirm: dreamConsentKind });
+        if (dreamConsentKind) return;
         const source = dreamDraft.enabled ? dreamDraft : { ...dreamSettings, enabled: false };
         void persistDream(cleanDreamDraft(source));
       }
 
       async function startReflection() {
-        if (reflecting || !dreamInfo?.cwd) return;
-        const token = ++reflectSeq.current;
-        setReflecting(true);
-        setReflected(false);
-        setReflectError('');
+        if (dreamLoading || !dreamInfo?.cwd) return;
+        const job = claimDreamRequest(dreamRequests.current, dreamKey, 'reflect');
+        if (!job) return;
+        patchDream({ reflecting: true, reflected: false, reflectError: '' });
         try {
-          const data = await op({ action: 'startReflection', expectedCwd: dreamInfo.cwd });
-          if (token !== reflectSeq.current) return;
+          const data = await op({ action: 'startReflection', scope: dreamSelection, expectedCwd: dreamInfo.cwd });
+          if (!job.current()) return;
           if (data?.queued !== true) throw new Error();
-          setReflected(true);
+          patchDream({ reflected: true });
         } catch (caught) {
-          if (token === reflectSeq.current) setReflectError(settingsErrorKey(caught, 'dream.reflectError'));
+          if (job.current()) patchDream({ reflectError: settingsErrorKey(caught, 'dream.reflectError') });
         } finally {
-          if (token === reflectSeq.current) setReflecting(false);
+          if (job.current()) patchDream({ reflecting: false });
+          job.finish();
         }
       }
 
@@ -2043,9 +2056,11 @@ window.__ModuleLoader__.load({
             }, IconPlus(), h('span', null, t('actions.new')))));
       }
 
-      function settingStatus(saved, loading, loadingKey) {
+      function settingStatus(saved, loading, loadingKey, scopeLabel) {
         const key = loading ? loadingKey : !saved ? 'settings.unknown' : saved.enabled ? 'settings.on' : 'settings.off';
-        return h('span', { className: 'folio-settingstate' + (!loading && saved?.enabled ? ' is-on' : ''), role: 'status' }, t(key));
+        const status = t(key);
+        return h('span', { className: 'folio-settingstate' + (!loading && saved?.enabled ? ' is-on' : ''), role: 'status' },
+          scopeLabel ? t('dream.scopeStatus', { scope: scopeLabel, status }) : status);
       }
 
       function settingError(key, retryLabel, retry) {
@@ -2099,37 +2114,49 @@ window.__ModuleLoader__.load({
         const input = (key, type, props) => field(key, h('input', {
           name: key, type, value: draft[key], disabled: busy, onChange: (event) => dreamSetField(key, event.target.value), ...props,
         }));
-        const retry = dreamErrorRetry && !busy ? () => { void loadDream(); } : null;
+        const hasEdits = dreamHasEdits(dreamEntries[dreamKey]);
+        const retry = dreamErrorRetry && !busy ? () => { void loadDream(hasEdits); } : null;
+        const dirtyLabel = !hasEdits ? '' : t(draft.enabled || dreamDirty ? 'dream.unsaved' : 'dream.hiddenEdits');
+        const otherHasEdits = dreamHasEdits(dreamEntries[otherDreamKey]);
         const known = !!(draft && dreamInfo?.cwd);
         const last = dreamInfo?.last;
         const runStatus = last && ['ok', 'started', 'failed', 'cancelled'].includes(last.status) ? t('dream.run.' + last.status) : t('settings.unknown');
         return h('section', { className: 'folio-settingsection', 'aria-labelledby': 'folio-dream-title', 'data-folio-dream-settings': '' },
-          settingHeading('dream.bgTitle', 'folio-dream-title', dreamSettings, dreamLoading, 'dream.loading'),
+          h('div', { className: 'folio-dreamsechead' },
+            h('h3', { className: 'folio-dreamtitle', id: 'folio-dream-title' }, t('dream.bgTitle')),
+            settingStatus(dreamSettings, dreamLoading, 'dream.loading', t('scope.' + dreamSelection))),
+          h('div', { className: 'folio-dreamfoot' },
+            h('label', { className: 'folio-field folio-dreamscope' }, t('dream.scope'),
+              h('select', { name: 'reflectionScope', value: dreamSelection, onChange: (event) => changeDreamScope(event.target.value) },
+                h('option', { value: 'project' }, t('scope.project')),
+                h('option', { value: 'global' }, t('scope.global')))),
+            h('span', { role: 'status', className: 'folio-dreamdirty' }, otherHasEdits ? t('dream.draftKept') : '')),
           dreamInfo?.cwd || cwd ? h('p', null, t('dream.cwd', { cwd: dreamInfo?.cwd || cwd })) : null,
-          h('p', { id: 'folio-dream-privacy' }, t('dream.bgDesc')),
+          h('p', { id: 'folio-dream-privacy' }, t(globalDream ? 'dream.bgGlobalDesc' : 'dream.bgDesc')),
           savedTarget ? h('p', null, savedTarget) : null,
           !known ? settingError(dreamError || (!busy && dreamInfo ? 'dream.noCwd' : ''), 'actions.retry', retry) :
             h('form', { className: 'folio-dreamgrid', noValidate: true, onSubmit: (event) => { event.preventDefault(); if (!dreamConfirm) submitDream(); } },
               h('label', { className: 'folio-dreamcheck' },
                 h('input', { type: 'checkbox', name: 'enabled', checked: draft.enabled, disabled: busy, 'aria-describedby': 'folio-dream-privacy', onChange: (event) => dreamSetField('enabled', event.target.checked) }),
-                t('dream.enabled')),
+                t(globalDream ? 'dream.enabledGlobal' : 'dream.enabled')),
               draft.enabled ? h('div', { className: 'folio-dreamgrid' },
                 select('provider', dreamProviders, false),
                 select('model', dreamModels, !draft.provider),
                 input('zone', 'text', { placeholder: t('dream.zoneHint'), maxLength: 100, autoComplete: 'off', spellCheck: false }),
                 input('start', 'time'), input('end', 'time'),
                 !dreamProviders.length ? h('p', null, t('dream.noRoutes')) : null,
-                h('p', null, t('dream.windowHint'))) : h('p', null, t('dream.offHint')),
-              settingError(dreamError, dreamErrorRetry === 'reload' ? 'settings.reload' : 'actions.retry', retry),
+                h('p', null, t('dream.windowHint'))) : h('p', null, t(globalDream ? 'dream.offGlobalHint' : 'dream.offHint')),
+              settingError(dreamError, hasEdits ? 'settings.reload' : 'actions.retry', retry),
               h('div', { className: 'folio-dreamfoot' },
                 h('button', { className: 'folio-btn folio-btn-primary', type: 'submit', ref: dreamSave, disabled: busy || !dreamDirty || !!dreamConfirm, 'data-folio-dream-save': '' }, t(dreamSaving ? 'actions.saving' : 'dream.save')),
-                h('span', { role: 'status', className: dreamDirty && !dreamSaved ? 'folio-dreamdirty' : undefined }, dreamSaved ? t('dream.saved') : dreamDirty ? t('dream.unsaved') : '')),
+                h('span', { role: 'status' }, dreamSaved ? t('dream.saved') : ''),
+                h('span', { role: 'status', className: 'folio-dreamdirty' }, dirtyLabel)),
               dreamConfirm ? h('div', { className: 'folio-dreamconfirm', role: 'group', tabIndex: -1, ref: dreamConsent, 'aria-labelledby': 'folio-dream-consent-title', 'aria-describedby': 'folio-dream-consent-body', 'data-folio-dream-consent': '' },
                 h('h4', { id: 'folio-dream-consent-title' }, t(dreamConfirm === 'update' ? 'dream.consentUpdate' : 'dream.consentEnable')),
-                h('p', { id: 'folio-dream-consent-body' }, t('dream.consentBody', { provider: draft.provider, model: draft.model })),
+                h('p', { id: 'folio-dream-consent-body' }, t(globalDream ? 'dream.consentGlobalBody' : 'dream.consentBody', { provider: draft.provider, model: draft.model })),
                 h('p', null, target),
                 h('div', { className: 'folio-dreamfoot' },
-                  h('button', { className: 'folio-btn', type: 'button', disabled: busy, onClick: () => { setDreamConfirm(''); requestAnimationFrame(() => dreamSave.current?.focus()); } }, t('actions.cancel')),
+                  h('button', { className: 'folio-btn', type: 'button', disabled: busy, onClick: () => { patchDream({ confirm: '' }); requestAnimationFrame(() => { if (activeDreamKey.current === dreamKey) dreamSave.current?.focus(); }); } }, t('actions.cancel')),
                   h('button', { className: 'folio-btn folio-btn-primary', type: 'button', disabled: busy, onClick: () => { void persistDream(cleanDreamDraft(draft)); } }, t(dreamSaving ? 'actions.saving' : dreamConfirm === 'update' ? 'dream.confirmUpdate' : 'dream.confirmEnable')))) : null),
           known ? h('div', { className: 'folio-settinggroup' },
             h('h4', null, t('dream.lastTitle')),
@@ -2137,17 +2164,23 @@ window.__ModuleLoader__.load({
             h('h4', null, t('dream.suggestTitle')),
             h('p', null, t('dream.suggestHint')),
             Array.isArray(dreamInfo.suggestions) && dreamInfo.suggestions.length
-              ? h('ul', { className: 'folio-suggest' }, dreamInfo.suggestions.map((suggestion, index) => h('li', { key: 'candidate-' + index },
-                h('b', { dir: 'auto' }, String(suggestion?.title || '')),
-                suggestion?.reason ? h('span', { dir: 'auto' }, String(suggestion.reason)) : null)))
+              ? h('ul', { className: 'folio-suggest' }, dreamInfo.suggestions.map((suggestion, index) => {
+                const refs = globalDream && Array.isArray(suggestion?.refs) ? suggestion.refs
+                  .filter((ref) => typeof ref?.id === 'string' && Number.isInteger(ref.rev))
+                  .map((ref) => `${ref.id} (${t('detail.rev', { rev: ref.rev })})`) : [];
+                return h('li', { key: 'candidate-' + index },
+                  h('b', { dir: 'auto' }, String(suggestion?.title || '')),
+                  suggestion?.reason ? h('span', { dir: 'auto' }, String(suggestion.reason)) : null,
+                  refs.length ? h('span', { className: 'folio-suggestrefs' }, t('dream.evidence', { refs: refs.join(', ') })) : null);
+              }))
               : h('p', null, t('dream.suggestEmpty'))) : null,
           h('div', { className: 'folio-settinggroup' },
             h('h4', null, t('dream.tools')),
-            h('div', null, h('button', { className: 'folio-btn', type: 'button', disabled: dreaming, onClick: runDream }, t(dreaming ? 'actions.dreaming' : 'dream.localAction'))),
-            h('p', null, t('dream.localDesc')),
+            h('div', null, h('button', { className: 'folio-btn', type: 'button', disabled: dreaming || (globalDream && (!known || dreamLoading)), onClick: runDream }, t(dreaming ? 'actions.dreaming' : globalDream ? 'dream.tidyGlobalAction' : 'dream.localAction'))),
+            h('p', null, t(globalDream ? 'dream.localGlobalDesc' : 'dream.localDesc')),
             settingError(tidyError), renderReport(),
-            h('div', null, h('button', { className: 'folio-btn', type: 'button', disabled: reflecting || !known || dreamLoading, onClick: () => { void startReflection(); } }, t(reflecting ? 'actions.working' : 'dream.reflectAction'))),
-            h('p', null, t('dream.reflectDesc')),
+            h('div', null, h('button', { className: 'folio-btn', type: 'button', disabled: reflecting || !known || dreamLoading, onClick: () => { void startReflection(); } }, t(reflecting ? 'actions.working' : globalDream ? 'dream.reflectGlobalAction' : 'dream.reflectAction'))),
+            h('p', null, t(globalDream ? 'dream.reflectGlobalDesc' : 'dream.reflectDesc')),
             reflected ? h('p', { role: 'status' }, t('dream.reflectQueued')) : null,
             settingError(reflectError)));
       }
@@ -2156,7 +2189,7 @@ window.__ModuleLoader__.load({
         return h('div', { className: 'folio-settings', role: 'region', 'aria-labelledby': 'folio-settings-title', 'data-folio-settings': '' },
           h('div', { className: 'folio-settingsinner' },
             h('header', { className: 'folio-settingsheader' },
-              h('button', { className: 'folio-btn', type: 'button', 'data-folio-settings-back': '', onClick: () => setSettingsOpen(false) }, IconBack(), t('settings.back')),
+              h('button', { className: 'folio-btn', type: 'button', 'data-folio-settings-back': '', onClick: () => { patchDream({ confirm: '' }); setSettingsOpen(false); } }, IconBack(), t('settings.back')),
               h('h2', { className: 'folio-title', tabIndex: -1, id: 'folio-settings-title', ref: settingsHeading }, t('settings.title')),
               h('p', null, t('settings.intro'))),
             renderSemanticSettings(), renderDreamSettings()));
@@ -2218,12 +2251,12 @@ window.__ModuleLoader__.load({
         };
         return h('div', { className: 'folio-report', role: 'status' },
           h('span', { 'aria-hidden': 'true' }, IconSpark()),
-          h('span', null, t('dream.report', report)),
+          h('span', null, t(globalDream ? 'dream.reportGlobal' : 'dream.report', report)),
           h('button', {
             className: 'folio-action',
             type: 'button',
             'aria-label': t('actions.dismiss'),
-            onClick: () => setDreamReport(null),
+            onClick: () => patchDream({ dreamReport: null }),
           }, '×'));
       }
 

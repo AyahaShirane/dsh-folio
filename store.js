@@ -10,6 +10,9 @@ import { scanSensitive } from './vendor/sensitive-scan.js';
 
 const STAMP=0x464f4c31, PAGE=16, WRITABLE=['fact','decision','preference','constraint','pitfall','profile'];
 const PROFILE=new Set(['preference','profile','constraint','rule']);
+export const GLOBAL_RULE_KINDS=Object.freeze(['rule','preference','constraint','pattern']);
+const isGlobalRule=r=>r.scope==='*'&&GLOBAL_RULE_KINDS.includes(r.kind);
+const globalRuleKindsSql=GLOBAL_RULE_KINDS.map(()=>'?').join(',');
 const norm=s=>s.normalize('NFC').trim().replace(/\s+/gu,' ');
 const topic=s=>norm(s).toLowerCase();
 const now=()=>new Date().toISOString();
@@ -114,7 +117,7 @@ export function openStore(path=defaultPath(),{clock=Date.now}={}){
   function read(a,arg){
     if(arg.action==='reviewDue'){
       const offset=Number.isSafeInteger(arg.offset)&&arg.offset>=0?arg.offset:0;
-      const all=corpus(a,{scope:arg.scope}).rows.map(n=>({id:n.id,rev:n.rev,scope:n.scope,title:n.title,assessment:assess(n)})).filter(n=>n.assessment.freshness!=='current');
+      const all=corpus(a,{scope:arg.scope}).rows.filter(n=>!arg.globalRules||isGlobalRule(n)).map(n=>({id:n.id,rev:n.rev,scope:n.scope,title:n.title,assessment:assess(n)})).filter(n=>n.assessment.freshness!=='current');
       all.sort((a,b)=>a.assessment.weight-b.assessment.weight||a.id.localeCompare(b.id));return {total:all.length,items:all.slice(offset,offset+8)};
     }
     if(arg.action==='inbox'){
@@ -155,7 +158,9 @@ export function openStore(path=defaultPath(),{clock=Date.now}={}){
       if(old.state==='review')row.state='active';
     }else if(arg.action==='archive')row.state='archived';
     else if(arg.action==='restore'){
-      if(old.scope===':unassigned'){if(old.state!=='archived')fail('只能将已归档的未归类条目放回待审');row.state='review'}else row.state='active';
+      if(old.scope===':unassigned'){if(old.state!=='archived')fail('只能将已归档的未归类条目放回待审');row.state='review'}
+      else if(isGlobalRule(old)&&old.state==='archived'&&prep('SELECT reason FROM changes WHERE id=? AND rev=? ORDER BY seq DESC LIMIT 1').get(old.id,old.rev-1)?.reason.startsWith('global-rule-exact:'))row.state='review';
+      else row.state='active';
     }
     else if(arg.action==='update'){row={...row,...prepareFields(arg,old)};}
     else fail('未知写操作');
@@ -164,12 +169,33 @@ export function openStore(path=defaultPath(),{clock=Date.now}={}){
     }
     return {item:put(row,audit,old)};
   }
-  function dream(a){return tx(()=>{
-    const work=prep('SELECT n.* FROM notes n JOIN pending USING(id) WHERE scope IN (?,?) ORDER BY pending.rowid LIMIT 32').all(a.cwd,'*');
+  // A separate pass handles the existing global corpus, including imports no longer queued.
+  // Byte-identical title, body and kind only. Never fuzzy-match instructions or resolve disputes.
+  function dreamGlobalRules(){return tx(()=>{
+    const report={reviewed:0,duplicates:0,conflicts:0,profiles:0};
+    const groups=prep(`SELECT kind,title,body FROM notes WHERE scope='*' AND state='active' AND kind IN (${globalRuleKindsSql}) GROUP BY kind,title,body HAVING count(*)>1 ORDER BY kind,title,body`).all(...GLOBAL_RULE_KINDS);
+    for(const g of groups){
+      if(report.duplicates>=16)break;
+      if(scanSensitive(g.title+'\n'+g.body))continue;
+      const copies=prep("SELECT * FROM notes WHERE scope='*' AND state='active' AND kind=? AND title=? AND body=? ORDER BY priority DESC,updated ASC,id").all(g.kind,g.title,g.body).map(row=>({row,check:assess(row,true)}));
+      report.reviewed+=copies.length;
+      if(copies.some(x=>!x.check.eligible))continue;
+      // Prefer verified evidence and keep other independently verified copies for audit.
+      const keeper=copies.find(x=>x.check.verdict==='confirmed')??copies[0];
+      for(const x of copies){
+        if(report.duplicates>=16)break;
+        if(x===keeper||x.check.verdict!=='unchecked')continue;
+        put({...x.row,state:'archived'},`global-rule-exact:${keeper.row.id}`,x.row);report.duplicates++;
+      }
+    }
+    return report;
+  })}
+  function dream(a,scope){return tx(()=>{
+    const work=prep('SELECT n.* FROM notes n JOIN pending USING(id) WHERE scope IN (?,?) ORDER BY pending.rowid LIMIT 32').all(a.cwd,scope==='project'?a.cwd:'*');
     const report={reviewed:work.length,duplicates:0,conflicts:0,profiles:0};
     for(const seed of work){const r=byId(seed.id);
-      if(r.state==='active'){
-        const {exact,clash,similar}=problems(r,peers(r));
+      if(r.state==='active'&&!isGlobalRule(r)){
+        const {exact,clash,similar}=problems(r,peers(r).filter(x=>!isGlobalRule(x)));
         if(exact){put({...r,state:'archived'},`identical:${exact.id}`,r);report.duplicates++}
         else if(clash.length){for(const x of [r,...clash])put({...x,state:'review'},'dream-conflict',x);report.conflicts+=clash.length}
         else if(similar){put({...r,state:'review'},`near:${similar.id}`,r);report.conflicts++}
@@ -183,7 +209,7 @@ export function openStore(path=defaultPath(),{clock=Date.now}={}){
     validateActor(a);return tx(()=>{const result=save(a,{kind:'preference',title,body,scope},message);
       const n=result.item;if(n&&n.source.startsWith('quote:')){const res=prep('INSERT OR IGNORE INTO sightings VALUES(?,?,?)').run(n.id,a.session,message);if(res.changes)prep('INSERT OR IGNORE INTO pending VALUES(?)').run(n.id)}return result});
   }
-  function run(a,arg){validateActor(a);if(!arg||typeof arg!=='object')fail('缺少请求');if(['get','list','search','profile','inbox','reviewDue'].includes(arg.action))return read(a,arg);if(arg.action==='dream')return dream(a);return tx(()=>mutate(a,arg))}
+  function run(a,arg){validateActor(a);if(!arg||typeof arg!=='object')fail('缺少请求');if(['get','list','search','profile','inbox','reviewDue'].includes(arg.action))return read(a,arg);if(arg.action==='dream')return arg.scope==='global'?dreamGlobalRules():dream(a,arg.scope);return tx(()=>mutate(a,arg))}
   function semanticSettings(){const row=prep('SELECT enabled,url FROM semantic_settings WHERE id=1').get();return {enabled:row?.enabled===1,url:row?.url||''}}
   function setSemanticSettings(input){
     if(!input || typeof input.enabled!=='boolean' || typeof input.url!=='string' || input.url.length>2048)fail('无效的语义服务设置');
