@@ -3,6 +3,7 @@ import { hybridSearch } from './semantic.js';
 import { scanSensitive } from './vendor/sensitive-scan.js';
 import { rootSession, directText, extractPreference, makeContext, makeAutoContext } from './runtime.js';
 import { openReflection, reflectionPrompt } from './reflection.js';
+import { openIdentity } from './identity.js';
 import { randomUUID } from 'node:crypto';
 
 // Static instructions about the tool, never database content, persona, or user-authored rules.
@@ -16,12 +17,22 @@ export const inject=['llm','webServer','connection','sessionController','tools',
 const str={type:'string'}, integer={type:'integer'};
 const enumStr=(...values)=>({type:'string',enum:values});
 export const parameters={type:'object',additionalProperties:false,required:['action'],properties:{
-  action:enumStr('search','list','get','profile','save','update','archive','restore','dream','reflectionBrief','inbox','assign','undoAssign','reviewDue','verify'),
+  action:{...enumStr('search','list','get','profile','save','update','archive','restore','dream','reflectionBrief','inbox','assign','undoAssign','reviewDue','verify','nominate'),description:'nominate: propose body for owner approval only. kind=soul for main agent identity (1600 chars combined with rules), or id+rev of a shared global rule/preference/constraint (160 chars). Never include secrets or project details.'},
   semantic:{type:'boolean',description:'Explicit search only: send query and scoped candidate text to the LAN embedding/rerank service. Default false (local only).'},q:str,id:str,title:str,body:str,scope:{...enumStr('project','global','unassigned'),description:'Write to this project by default. Global is for facts applicable across projects.'},
   policy:enumStr('snapshot','operational','durable'),outcome:enumStr('confirmed','uncertain','contradicted'),evidenceSource:enumStr('user','measurement','document','record'),evidenceDate:{type:'string',description:'verify: UTC YYYY-MM-DD of the underlying evidence (not when you read it).'},evidence:{type:'string',description:'verify: source locator and direct observation; never a search hit or model opinion.'},
   target:{type:'string',description:'assign: one filingTargets path from inbox; omit when using scope.'},reason:{type:'string',description:'assign: evidence for this scope decision.'},kind:{type:'string',description:'New: fact, decision, preference, constraint, pitfall or profile.'},state:enumStr('active','review','archived'),rev:{...integer,description:'Current revision, required for changes to an existing row.'},offset:integer}};
 export function apply(ctx,config={}){
   const store=openStore(config.databasePath||undefined);
+  const identity=openIdentity(store);
+  ctx.systemPrompt.context({name:'folio.rules',order:405,interpolate:false,text:({agent})=>{
+    const header=agent?.session?.header;
+    if(!header||!header.id||header.id!==agent.id||!(rootSession(agent)||header.origin==='subagent'||header.delegationDepth>0)||legacy(agent))return '';
+    try{return identity.context('rules')}catch{return ''}
+  }});
+  ctx.systemPrompt.context({name:'folio.soul',order:406,interpolate:false,text:({agent})=>{
+    if(!rootSession(agent)||legacy(agent))return '';
+    try{return identity.context('soul')}catch{return ''}
+  }});
   // DSH 0.3 separates deployment-wide models from session operations.
   const catalogRequest=()=>typeof ctx.sessionController.modelCatalog==='function'
     ?ctx.sessionController.modelCatalog():ctx.get('modelController').catalog();
@@ -75,6 +86,7 @@ export function apply(ctx,config={}){
     }catch(e){warn(e)}
   });
   const invoke=async(agent,args,human,signal)=>{if(!rootSession(agent))throw Error('记忆仅在未派生的主会话可用');const a=actor(agent,human);
+    if(args?.action==='nominate'||args?.action?.startsWith('identity'))return identity.run(a,args);
     if(['semanticSettings','setSemanticSettings'].includes(args?.action)){
       if(!human)throw Error('语义服务设置仅供所有者操作');
       return args.action==='semanticSettings'?store.semanticSettings():store.setSemanticSettings(args.settings);
@@ -82,15 +94,29 @@ export function apply(ctx,config={}){
     if(args?.action==='reflectionBrief'){
       const scope=reflectionScope(args);return {...reflection.brief(a.cwd,scope),due:store.run(a,{action:'reviewDue',...(args.scope===undefined?{}:{scope,globalRules:scope==='global'})})};
     }
-    if(['dreamSettings','setDreamSettings','startReflection'].includes(args?.action)){
+    if(['dreamSettings','setDreamSettings','startReflection','dreamNow','dreamReview','dreamUndo','dreamSource','dreamTidy'].includes(args?.action)){
       if(!human)throw Error('复盘设置仅供所有者操作');
       const scope=reflectionScope(args);
       if(args.action!=='dreamSettings'&&args.expectedCwd!==a.cwd)throw Error('项目已切换，请刷新设置');
       if(args.action==='startReflection'){
         const ack=await ctx.sessionController.prompt({requestId:randomUUID(),sessionId:agent.id,mode:'queue',content:[{type:'text',text:scope==='global'?globalReflectionPrompt:reflectionPrompt}]},signal);if(!ack?.accepted)throw Error('会话未接收请求');return {queued:true};
       }
-      const catalog=await routes().catch(()=>[]);if(actor(agent,true).cwd!==a.cwd)throw Error('项目已切换，请刷新设置');
-      return args.action==='dreamSettings'?reflection.view(a.cwd,catalog,scope):reflection.configure(a.cwd,args.settings,catalog,scope);
+      const valid=()=>actor(agent,true).cwd===a.cwd;
+      if(args.action==='dreamSource'){
+        const item=store.run(a,{action:'get',id:args.id}).item;
+        if(item.scope!==(scope==='global'?'*':a.cwd)||item.rev!==args.rev)throw Error('版本已变化，请刷新');
+        return [item];
+      }
+      if(args.action==='dreamReview'){
+        const sources=reflection.review(a.cwd,scope,args.token,args.decision);
+        if(sources)return sources;
+      }
+      if(args.action==='dreamNow')await reflection.runNow(a.cwd,scope,{rev:args.rev,day:args.day,valid,signal});
+      const report=args.action==='dreamTidy'?store.run(a,{action:'dream',scope}):undefined;
+      const local=store.localReview(a,scope,args.action==='dreamUndo'?args:null);
+      const catalog=await routes().catch(()=>[]);if(!valid())throw Error('项目已切换，请刷新设置');
+      const info=args.action==='setDreamSettings'?reflection.configure(a.cwd,args.settings,catalog,scope):reflection.view(a.cwd,catalog,scope);
+      return {...info,local,report};
     }
     if(args?.action==='search'&&args.semantic===true){const result=await hybridSearch(store,a,args,signal);if(actor(agent,human).cwd!==a.cwd)throw Error('项目已切换，请重新搜索');return result}return store.run(a,args)};
   // Never carry private management results via session commands: command/done logs retain their text.

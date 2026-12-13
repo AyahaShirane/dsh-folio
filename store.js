@@ -8,7 +8,7 @@ import { createBM25Index, tokenize } from './vendor/bm25.js';
 import { evaluateMemoryQuality, textSimilarity } from './vendor/quality-filter.js';
 import { scanSensitive } from './vendor/sensitive-scan.js';
 
-const STAMP=0x464f4c31, PAGE=16, WRITABLE=['fact','decision','preference','constraint','pitfall','profile'];
+const STAMP=0x464f4c31, PAGE=16, WRITABLE=['fact','decision','preference','constraint','rule','pitfall','profile'];
 const PROFILE=new Set(['preference','profile','constraint','rule']);
 export const GLOBAL_RULE_KINDS=Object.freeze(['rule','preference','constraint','pattern']);
 const isGlobalRule=r=>r.scope==='*'&&GLOBAL_RULE_KINDS.includes(r.kind);
@@ -159,7 +159,7 @@ export function openStore(path=defaultPath(),{clock=Date.now}={}){
     }else if(arg.action==='archive')row.state='archived';
     else if(arg.action==='restore'){
       if(old.scope===':unassigned'){if(old.state!=='archived')fail('只能将已归档的未归类条目放回待审');row.state='review'}
-      else if(isGlobalRule(old)&&old.state==='archived'&&prep('SELECT reason FROM changes WHERE id=? AND rev=? ORDER BY seq DESC LIMIT 1').get(old.id,old.rev-1)?.reason.startsWith('global-rule-exact:'))row.state='review';
+      else if(old.state==='archived'&&/^(global-rule-exact|identical):/.test(prep('SELECT reason FROM changes WHERE id=? AND rev=? ORDER BY seq DESC LIMIT 1').get(old.id,old.rev-1)?.reason))row.state='review';
       else row.state='active';
     }
     else if(arg.action==='update'){row={...row,...prepareFields(arg,old)};}
@@ -171,13 +171,14 @@ export function openStore(path=defaultPath(),{clock=Date.now}={}){
   }
   // A separate pass handles the existing global corpus, including imports no longer queued.
   // Byte-identical title, body and kind only. Never fuzzy-match instructions or resolve disputes.
-  function dreamGlobalRules(){return tx(()=>{
+  function exactPass(scope='*'){
+    const global=scope==='*';
     const report={reviewed:0,duplicates:0,conflicts:0,profiles:0};
-    const groups=prep(`SELECT kind,title,body FROM notes WHERE scope='*' AND state='active' AND kind IN (${globalRuleKindsSql}) GROUP BY kind,title,body HAVING count(*)>1 ORDER BY kind,title,body`).all(...GLOBAL_RULE_KINDS);
+    const groups=prep(`SELECT kind,title,body FROM notes WHERE scope=? AND state='active' ${global?`AND kind IN (${globalRuleKindsSql})`:''} GROUP BY kind,title,body HAVING count(*)>1 ORDER BY kind,title,body`).all(scope,...(global?GLOBAL_RULE_KINDS:[]));
     for(const g of groups){
       if(report.duplicates>=16)break;
       if(scanSensitive(g.title+'\n'+g.body))continue;
-      const copies=prep("SELECT * FROM notes WHERE scope='*' AND state='active' AND kind=? AND title=? AND body=? ORDER BY priority DESC,updated ASC,id").all(g.kind,g.title,g.body).map(row=>({row,check:assess(row,true)}));
+      const copies=prep("SELECT * FROM notes WHERE scope=? AND state='active' AND kind=? AND title=? AND body=? ORDER BY priority DESC,updated ASC,id").all(scope,g.kind,g.title,g.body).map(row=>({row,check:assess(row,true)}));
       report.reviewed+=copies.length;
       if(copies.some(x=>!x.check.eligible))continue;
       // Prefer verified evidence and keep other independently verified copies for audit.
@@ -185,18 +186,44 @@ export function openStore(path=defaultPath(),{clock=Date.now}={}){
       for(const x of copies){
         if(report.duplicates>=16)break;
         if(x===keeper||x.check.verdict!=='unchecked')continue;
-        put({...x.row,state:'archived'},`global-rule-exact:${keeper.row.id}`,x.row);report.duplicates++;
+        put({...x.row,state:'archived'},`${global?'global-rule-exact':'identical'}:${keeper.row.id}`,x.row);report.duplicates++;
       }
     }
     return report;
-  })}
+  }
+  function dreamGlobalRules(){return tx(()=>exactPass())}
+  function localReview(a,scope,undo){
+    validateActor(a);if(!a.human)fail('仅供所有者操作');
+    const key=scopeOf(a,scope),global=key==='*';
+    const archived=()=>prep(`SELECT n.id,n.rev,n.title,n.kind,c.time FROM notes n JOIN changes c ON n.id=c.id AND n.rev=c.rev+1 WHERE n.scope=? AND n.state='archived' AND c.reason LIKE ? ORDER BY c.seq DESC LIMIT 16`).all(key,global?'global-rule-exact:%':'identical:%');
+    if(undo)tx(()=>{
+      if(!archived().some(r=>r.id===undo.id&&r.rev===undo.rev))fail('版本已变化，请刷新');
+      mutate(a,{action:'restore',id:undo.id,rev:undo.rev});
+    });
+    const topics=new Map(),due=[],conflicts=[];
+    for(const n of prep("SELECT * FROM notes WHERE scope=? AND state IN ('active','review') ORDER BY updated DESC,id").iterate(key)){
+      if((global&&!isGlobalRule(n))||scanSensitive(n.title+'\n'+n.body))continue;
+      const item={id:n.id,rev:n.rev,title:n.title};
+      if(n.state==='active'&&assess(n).freshness!=='current')due.push(item);
+      const k=topic(n.title);if(!k)continue;
+      const prior=topics.get(k);
+      if(!prior)topics.set(k,{item,body:n.body});
+      else if(prior.body!==n.body)conflicts.push([prior.item,item]);
+    }
+    return {due:due.slice(0,8),dueTotal:due.length,conflicts:conflicts.slice(0,8),conflictTotal:conflicts.length,archived:archived()};
+  }
   function dream(a,scope){return tx(()=>{
+    validateActor(a);
+    const report=exactPass(a.cwd);
     const work=prep('SELECT n.* FROM notes n JOIN pending USING(id) WHERE scope IN (?,?) ORDER BY pending.rowid LIMIT 32').all(a.cwd,scope==='project'?a.cwd:'*');
-    const report={reviewed:work.length,duplicates:0,conflicts:0,profiles:0};
+    report.reviewed+=work.length;
     for(const seed of work){const r=byId(seed.id);
       if(r.state==='active'&&!isGlobalRule(r)){
         const {exact,clash,similar}=problems(r,peers(r).filter(x=>!isGlobalRule(x)));
-        if(exact){put({...r,state:'archived'},`identical:${exact.id}`,r);report.duplicates++}
+        if(exact){
+          // Never archive on punctuation/case folding or override an independent check.
+          if(r.scope==='*'&&r.kind===exact.kind&&r.title===exact.title&&r.body===exact.body&&!scanSensitive(r.title+'\n'+r.body)&&assess(r,true).eligible&&assess(r,true).verdict==='unchecked'&&assess(exact,true).eligible){put({...r,state:'archived'},`identical:${exact.id}`,r);report.duplicates++}
+        }
         else if(clash.length){for(const x of [r,...clash])put({...x,state:'review'},'dream-conflict',x);report.conflicts+=clash.length}
         else if(similar){put({...r,state:'review'},`near:${similar.id}`,r);report.conflicts++}
       }else if(r.state==='review'&&r.source.startsWith('quote:')&&prep('SELECT count(*) n FROM sightings WHERE id=?').get(r.id).n>=2){
@@ -219,5 +246,5 @@ export function openStore(path=defaultPath(),{clock=Date.now}={}){
     if(input.enabled&&!url)fail('启用前请填写可信服务地址');
     return tx(()=>{prep('INSERT INTO semantic_settings VALUES(1,?,?,1) ON CONFLICT(id) DO UPDATE SET enabled=excluded.enabled,url=excluded.url,rev=semantic_settings.rev+1').run(input.enabled?1:0,url);db.exec('UPDATE generation SET value=value+1');return semanticSettings()});
   }
-  return {db,run,ranked,observe,dream,assess,semanticSettings,setSemanticSettings,timeKey:quality.timeKey,close:()=>db.close()};
+  return {db,run,ranked,observe,dream,localReview,assess,semanticSettings,setSemanticSettings,timeKey:quality.timeKey,close:()=>db.close()};
 }

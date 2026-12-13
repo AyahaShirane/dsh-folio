@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Memory folio",
-    "description": "Search, read, revise, and tidy Folio memory from the Memory folio tab above a conversation. The panel reads and writes the current project and global scopes through the host Folio service, lists active, review, and archived entries, and can create, edit, archive with undo, restore, or file entries. Hidden entries are never shown; restore and filing ask for confirmation."
+    "description": "Manage project and global memories in Memory folio. Open Memory settings to tidy notes locally, review suggestions and approve pinned rules and main-agent SOUL separately. Background model review is off by default."
   }
 }
