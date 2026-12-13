@@ -3,6 +3,24 @@ import {openStore} from '../store.js';import {extractPreference} from '../runtim
 const A={cwd:'/a',session:'one',human:false};const B={...A,cwd:'/b'};
 function fixture(t){const s=openStore(':memory:');t.after(()=>s.close());return s}
 const draft={action:'save',kind:'fact',title:'基准电压',body:'基准设计电压为 12 V。'};
+
+test('DSH 0.3: root-only registry and separate model controller',async t=>{
+  const root={id:'r',session:{header:{id:'r',cwd:'/a',isSeeded:false}}};
+  const h={};let registry,rpc;
+  apply({on:(k,f)=>h[k]=f,workingDirectory:{get:()=>'/a'},
+    tools:{include:r=>registry=r,get:(name,agent)=>registry.get(name,agent)},
+    systemPrompt:{section:()=>{},context:()=>{}},connection:{fetch:{register:r=>rpc=r.fetch}},
+    sessionController:{resolveAgent:async()=>({agent:root})},
+    get:key=>key==='modelController'?{catalog:async()=>({groups:[{id:'mock',models:[{id:'m'}]}]})}:undefined,
+  },{databasePath:':memory:'});t.after(h.dispose);
+  const tool=registry.get('folio_memory',root);assert.equal(tool.name,'folio_memory');
+  assert.deepEqual(registry.getAll(root),[tool]);assert.equal(registry.get('other',root),undefined);
+  for(const scope of [undefined,{},...['parentSession','isSeeded'].map(key=>({id:'r',session:{header:{...root.session.header,[key]:true}}}))]){
+    assert.deepEqual(registry.getAll(scope),[]);assert.equal(registry.get(tool.name,scope),undefined);
+  }
+  const result=await rpc(new Request('http://localhost/api/folio/dispatch',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({sessionId:'r',op:{action:'dreamSettings'}})}));
+  assert.deepEqual((await result.json()).value.routes,[{provider:'mock',model:'m'}]);
+});
 test('同题冲突隔离；明确选择版本；修改必须 CAS',t=>{const s=fixture(t),n=s.run(A,draft).item;
   assert.equal(s.run(A,draft).item.id,n.id);const r=s.run(A,{...draft,body:'基准设计电压为 24 V。'}).item;
   assert.equal(r.state,'review');assert.equal(s.run(A,{action:'search',q:'基准电压'}).total,0);
