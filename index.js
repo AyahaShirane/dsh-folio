@@ -85,8 +85,66 @@ export function apply(ctx,config={}){
       cooldown.set(a.cwd,t);if(cooldown.size>128)cooldown.delete(cooldown.keys().next().value);store.dream(a);
     }catch(e){warn(e)}
   });
+  // Standing content stays owner-managed. Read the queue through the owner face so the
+  // agent can see the row it just proposed without claiming human authorship of it.
+  const identityView=a=>identity.run({...a,human:true},{action:'identity'});
+  // A settled approval in the conversation, shaped like the consent surface DSH already
+  // uses for plan review and computer use: no option list, just approve/reject plus the
+  // proposed text. Asked without wait/timeout, so the result is a real human answer.
+  const APPROVE='批准生效';
+  // The card has to explain itself: what changes, what it replaces, what it costs the
+  // budget, who receives it, and how it can be taken back. No option list, one text block.
+  const detailFor=(a,args)=>{
+    const view=identityView(a),soul=args?.kind==='soul',text=String(args?.body??'').trim();
+    const live=view.approved.filter(x=>x.valid);
+    const before=soul?live.find(x=>x.kind==='soul'):live.find(x=>x.source===args?.id);
+    let source='';
+    if(!soul){try{source=identity.run({...a,human:true},{action:'identitySource',id:args.id,rev:args.rev}).title}catch{}}
+    const rules=live.filter(x=>x.kind!=='soul').length;
+    const rows=soul
+      ?['身份更新 · 替换现有 SOUL',`预算 ${view.used} / ${view.limit} 字 · 规则 ${rules} / 20 条`,['生效范围：仅主会话身份块',before?'将替换当前 SOUL：「'+String(before.text).slice(0,70)+'…」':''].filter(Boolean).join('\n'),'提案正文：\n'+text,'可由你在「记忆设置」再次修订或撤下']
+      :['规则'+(before?' · 修订替换':' · 新增')+' · 全局','预算 '+view.used+' / '+view.limit+' 字 · 规则 '+rules+' / 20 条',['生效范围：主会话与子代理，首轮即注入',source?'来源：全局记忆「'+source+'」':''].filter(Boolean).join('\n'),before?'将替换：「'+String(before.text).slice(0,90)+'」':'不替换任何现有条目','提案正文：\n'+text,'可在「记忆设置」随时撤下，已发生的对话不受影响'];
+    const detail=rows.join('\n\n');
+    return Array.from(detail).length>1000?Array.from(detail).slice(0,1000).join('')+'…':detail;
+  };
+  const askOwner=async(agent,a,args,signal)=>{
+    const userQuestions=ctx.get('userQuestions');
+    if(!userQuestions)return {available:false};
+    const soul=args?.kind==='soul',detail=detailFor(a,args);
+    const id='folio-standing-content',question=soul?'要更新常驻身份（SOUL）吗？':'要加入这条常驻规则吗？';
+    try{
+      const answer=await userQuestions.ask({agent,...(signal?{signal}:{}),questions:[{
+        id,
+        header:soul?'Folio · SOUL':'Folio · 常驻规则',
+        question,
+        detail,
+        intent:{kind:'approval',approve:APPROVE,reject:'暂不加入',subject:{name:soul?'Folio · SOUL':'Folio · 常驻规则'},display:{question:{zh:question,en:soul?'Update the standing identity (SOUL)?':'Add this standing rule?'},detail:{zh:detail,en:detail},approve:{zh:APPROVE,en:'Approve'}}},
+      }]});
+      const picked=(answer?.answers??[]).find(x=>x.id===id)?.selected?.[0];
+      return {available:true,allowed:picked===APPROVE||picked==='批准'};
+    }catch{return {available:true,allowed:false}}
+  };
+  // A turn must never be held open waiting for a human. The nomination settles as pending
+  // immediately; the approval question is asked in the background and applies the row when
+  // (and only if) the human answers 'approve'. No answer leaves it pending for the settings page.
+  const nominate=async(agent,a,args)=>{
+    const before=new Set(identityView(a).pending.map(x=>x.id));
+    const result=identity.run(a,args);
+    if(a.human)return result;
+    const added=identityView(a).pending.find(x=>!before.has(x.id));
+    if(!added)return result;
+    void (async()=>{
+      try{
+        const asked=await askOwner(agent,a,args);
+        if(asked.allowed)identity.run({...a,human:true},{action:'identityApprove',id:added.id});
+      }catch(e){warn(e)}
+    })();
+    const pending=identityView(a).pending.map(x=>({kind:x.kind,text:String(x.text).slice(0,60)}));
+    return {...result,approval:'asked-in-chat',pending};
+  };
   const invoke=async(agent,args,human,signal)=>{if(!rootSession(agent))throw Error('记忆仅在未派生的主会话可用');const a=actor(agent,human);
-    if(args?.action==='nominate'||args?.action?.startsWith('identity'))return identity.run(a,args);
+    if(args?.action==='nominate')return nominate(agent,a,args);
+    if(args?.action?.startsWith('identity'))return identity.run(a,args);
     if(['semanticSettings','setSemanticSettings'].includes(args?.action)){
       if(!human)throw Error('语义服务设置仅供所有者操作');
       return args.action==='semanticSettings'?store.semanticSettings():store.setSemanticSettings(args.settings);
