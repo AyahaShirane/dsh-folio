@@ -61,7 +61,7 @@ Folio 是 [DeepSeek Harness](https://github.com/deepseek-ai/DeepSeek-Harness) �
 
 ## 安装、迁移、回退
 
-1. 支持 DSH `0.2.2-rc.5` 和 `0.3.0-rc.1`。后者请使用 Node `^24.22.3` 或 `>=26.13.1`。下载并解压 [GitHub Release](https://github.com/AyahaShirane/dsh-folio/releases/latest) 的 `.tgz`，在 DSH 的 **插件 → 添加插件** 中选择解压后包含 `package.json` 的 `package` 目录。也可以克隆仓库并选择仓库根目录。请保持安装目录存在；本地目录安装会链接该目录。本项目不发布到 npm。模型与原生面板共享一处业务实现。检测到旧 `memory_save` 工具时，Folio 暂停自动采集、整理和注入；切换后用新主会话验证，旧会话可能保留历史提示。
+1. 支持 DSH `0.2.2-rc.5` 和整个 `0.3.x` 系列（`^0.3.0-rc.1`，含 `0.3.0-rc.2`）。0.3.x 请使用 Node `^24.22.3` 或 `>=26.13.1`。版本范围覆盖整个 0.3 系列，避免每个补丁版都重新钉死；0.4 及以后需先核对接口变化再放宽。下载并解压 [GitHub Release](https://github.com/AyahaShirane/dsh-folio/releases/latest) 的 `.tgz`，在 DSH 的 **插件 → 添加插件** 中选择解压后包含 `package.json` 的 `package` 目录。也可以克隆仓库并选择仓库根目录。请保持安装目录存在；本地目录安装会链接该目录。本项目不发布到 npm。模型与原生面板共享一处业务实现。检测到旧 `memory_save` 工具时，Folio 暂停自动采集、整理和注入；切换后用新主会话验证，旧会话可能保留历史提示。
 2. 参见 [迁移手册](migration/README.md)。源库只读、单事务读取；先预演，再导入，再逐项核对。原库不删除；不复用 embedding、文档指针或配置。未标范围不自动升级为全局，画像推导不能突破其证据的作用域。敏感扫描排除项只能回旧库人工核对，无法从新库恢复。
 3. 核对面板与工具后，停旧 bundle，立即对最终源状态再对账；出现冲突不要用旧目标继续切换。需要回退时，先停 Folio、再启用原 mneme（两边库独立；Folio 期间新增/修改不会反向同步）。
 4. 新库需独立纳入备份；推荐 SQLite 在线 backup API，不要在运行中只复制主文件而丢弃 WAL。不要提交个人原文、回执、数据库或截图。
