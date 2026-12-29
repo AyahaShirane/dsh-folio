@@ -455,10 +455,12 @@ window.__ModuleLoader__.load({
   --f-mono: var(--ds-font-family-code, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
   --f-serif: ui-serif, "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
   position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
-  height: 100%;
+  flex: 1 1 0;
   min-height: 0;
+  margin-block: 1px calc(-1 * var(--dsh-composer-height, 152px));
   overflow: hidden;
   background: var(--f-bg-1);
   color: var(--f-text);
@@ -2737,7 +2739,6 @@ window.__ModuleLoader__.load({
         className: rootClass,
         ref: rootRef,
         'data-folio': '',
-        'data-conversation-composer-overlay': '',
       },
         h('style', { 'data-folio-style': '' }, CSS),
         settingsOpen ? renderSettings() : h(React.Fragment, null,

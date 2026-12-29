@@ -33,10 +33,20 @@ export function apply(ctx,config={}){
     if(!rootSession(agent)||legacy(agent))return '';
     try{return identity.context('soul')}catch{return ''}
   }});
-  // DSH 0.3 separates deployment-wide models from session operations.
-  const catalogRequest=()=>typeof ctx.sessionController.modelCatalog==='function'
-    ?ctx.sessionController.modelCatalog():ctx.get('modelController').catalog();
-  const routes=async()=>{let timeout;try{const catalog=await Promise.race([catalogRequest(),new Promise((_,reject)=>{timeout=setTimeout(()=>reject(Error('模型目录暂不可用')),5000);timeout.unref()})]);return catalog.groups.flatMap(g=>g.models.map(m=>({provider:g.id,model:m.id})))}finally{clearTimeout(timeout)}};
+  // DSH 0.4 reads routes from ctx.llm (listProviders/listModels); 0.3 exposed
+  // them on the session controller, and 0.2 on modelController.
+  const catalogRoutes=catalog=>catalog.groups.flatMap(g=>g.models.map(m=>({provider:g.id,model:m.id})));
+  const withCatalogTimeout=promise=>{let timeout;return Promise.race([promise,new Promise((_,reject)=>{timeout=setTimeout(()=>reject(Error('模型目录暂不可用')),5000);timeout.unref()})]).finally(()=>clearTimeout(timeout))};
+  const routes=async()=>{
+    if(typeof ctx.sessionController.modelCatalog==='function')return catalogRoutes(await withCatalogTimeout(ctx.sessionController.modelCatalog()));
+    if(typeof ctx.llm?.listProviders==='function'&&typeof ctx.llm.listModels==='function'){
+      const providers=ctx.llm.listProviders();
+      return (await withCatalogTimeout(Promise.all(providers.map(async p=>{
+        try{return (await ctx.llm.listModels(p.id)).map(m=>({provider:p.id,model:m.id}))}catch{return []}
+      })))).flat();
+    }
+    return catalogRoutes(await withCatalogTimeout(ctx.get('modelController').catalog()));
+  };
   const reflection=openReflection(store,{routes,stream:options=>ctx.llm.stream(options)});
   const shutdown=new AbortController();const timer=setInterval(()=>{void reflection.tick().catch(warn)},30000);timer.unref();
   ctx.on('dispose',()=>{shutdown.abort();clearInterval(timer);reflection.close();store.close()});
