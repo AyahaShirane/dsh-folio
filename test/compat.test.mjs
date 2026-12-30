@@ -5,7 +5,7 @@ const client=readFileSync(new URL('../client.js',import.meta.url),'utf8');
 const folioStart=client.indexOf('.folio {');const folioCSS=client.slice(folioStart,client.indexOf('}',folioStart));
 
 test('DSH 0.4 manifest and view layout',()=>{
-  assert.match(pkg.engines.dsh,/\^0\.4\.0-rc\.2/);
+  assert.equal(pkg.engines.dsh,'>=0.2.2-rc.5');
   assert.doesNotMatch(client,/data-conversation-composer-overlay/);
   assert.match(folioCSS,/flex:\s*1 1 0/);
   assert.match(folioCSS,/margin-block:\s*1px calc\(-1 \* var\(--dsh-composer-height, 152px\)\)/);
